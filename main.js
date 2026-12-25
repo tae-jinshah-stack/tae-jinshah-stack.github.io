@@ -39,21 +39,33 @@
   }
 
   const groups = {
-    partner: { story: 'From a nervous first date to “same time next year?”', memories: [
+    partner: { story: 'From a nervous first date to “same time next year?”', find: 'Find a date for you two', can: [
+      ['Link up when you’re both ready', 'You each choose which memories to share.'],
+      ['Keep one list', 'Save the places you want to try together.'],
+      ['Grow one vine', 'Put both your dates in one scrapbook, with notes to each other.'],
+    ], memories: [
       { photo: 'forsyth-park', title: 'Our first date', when: 'May' },
       { photo: 'central-library', title: 'Hiding from the rain', when: 'June' },
       { photo: 'aquarium', title: 'You named a penguin', when: 'August' },
       { photo: 'arboretum-autumn', title: 'Leaves everywhere', when: 'October' },
       { photo: 'lights-dinner', title: 'We dressed up', when: 'December' },
     ] },
-    friends: { story: 'Same three people, a new place every month.', memories: [
+    friends: { story: 'Same three people, a new place every month.', find: 'Find a day out for your group', can: [
+      ['Start a group scrapbook', 'Everyone you invite can add their own dates.'],
+      ['See where friends have been', 'Read their tips and scores before you go.'],
+      ['Settle the plan', 'Send someone an idea and sort it out in messages.'],
+    ], memories: [
       { photo: 'cafe-du-monde', title: 'Beignets, round two', when: 'April' },
       { photo: 'barton-springs', title: 'We stayed until close', when: 'June' },
       { photo: 'lands-end', title: 'We got very lost', when: 'July' },
       { photo: 'millennium-park', title: 'Sam’s birthday', when: 'September' },
       { photo: 'golden-park', title: 'Nobody won the game', when: 'November' },
     ] },
-    solo: { story: 'A year of taking yourself out.', memories: [
+    solo: { story: 'A year of taking yourself out.', find: 'Find something for just you', can: [
+      ['Keep it private', 'New journal entries are only for you until you say otherwise.'],
+      ['Rank your favorites', 'Rate each place and watch your own list take shape.'],
+      ['Look back', 'Play your dates as a short film whenever you like.'],
+    ], memories: [
       { photo: 'natural-history', title: 'One whole museum', when: 'March' },
       { photo: 'public-garden', title: 'Lunch by the water', when: 'May' },
       { photo: 'bainbridge-ferry', title: 'Phone off, long ride', when: 'August' },
@@ -65,6 +77,8 @@
   const vine = $('#vine');
   function showGroup(animate) {
     $('#story').textContent = groups[group].story;
+    $('#can').innerHTML = groups[group].can.map(([title, text]) => `<li><b>${title}</b>${text}</li>`).join('');
+    $('#for-you').textContent = groups[group].find;
     drawVine(vine, groups[group].memories, animate);
   }
   for (const tab of document.querySelectorAll('#tabs button')) {
@@ -74,6 +88,7 @@
       showGroup(true);
     });
   }
+  $('#for-you').addEventListener('click', () => { $(`#picker [name=who][value=${group}]`).click(); });
   let lastWidth = 0;
   const vineSize = new ResizeObserver(() => {
     if (vine.clientWidth !== lastWidth) { lastWidth = vine.clientWidth; showGroup(false); }
