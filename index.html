@@ -9,6 +9,10 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="bunny.css">
+<script>
+  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') document.documentElement.classList.add('opening');
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,8 +42,8 @@
     </div>
     <div class="collage">
       <figure class="photo-card zoo">
-        <div class="frame"><img src="assets/photos/franklin-park-zoo-2.jpg" fetchpriority="high" alt="A sloth hanging from a branch and looking up" width="900" height="600"><span class="score"><span class="unseen">Sample score </span>8.9</span></div>
-        <figcaption><b>Franklin Park Zoo</b><q>The sloths alone.</q></figcaption>
+        <div class="frame"><img src="assets/photos/capybara.jpg" fetchpriority="high" alt="A capybara sitting beside a half-eaten pumpkin" width="1024" height="655"><span class="score"><span class="unseen">Sample score </span>8.9</span></div>
+        <figcaption><b>Franklin Park Zoo</b><q>Best lunch company.</q></figcaption>
       </figure>
       <figure class="photo-card concert">
         <div class="frame"><img src="assets/photos/orpheum-theatre.jpg" alt="A band playing on a stage lit in purple" width="900" height="693"><span class="score"><span class="unseen">Sample score </span>9.2</span></div>
@@ -51,6 +55,7 @@
       </figure>
       <p class="note">Sample scores and notes. The places are real.</p>
     </div>
+    <button type="button" class="bunny" data-bunny="peek" aria-label="Give the bunny some love"></button>
   </section>
 
   <div id="demo">
@@ -78,7 +83,7 @@
       <h2>Your turn</h2>
       <p>Tap around. Read what people said, rate a place you’ve been, and add it to a scrapbook.</p>
     </div>
-    <div class="phone"><div class="screen" id="try-screen" role="region" aria-label="Lovelu preview you can use"><noscript>Turn on JavaScript to try the demo.</noscript></div></div>
+    <div class="phone"><button type="button" class="bunny" data-bunny="loaf" aria-label="Give the bunny some love"></button><div class="screen" id="try-screen" role="region" aria-label="Lovelu preview you can use"><noscript>Turn on JavaScript to try the demo.</noscript></div></div>
     <div class="demo-more">
       <ul id="missions" aria-label="Things to try"></ul>
       <p id="missions-done" role="status"></p>
@@ -176,10 +181,13 @@
         <h2>Bring whoever you want</h2>
         <p>You don’t need to be dating anyone.</p>
       </div>
-      <div class="tabs" id="tabs" role="group" aria-label="Choose a scrapbook">
-        <button type="button" data-group="partner" aria-pressed="true">You two</button>
-        <button type="button" data-group="friends" aria-pressed="false">Best friends</button>
-        <button type="button" data-group="solo" aria-pressed="false">Just you</button>
+      <div class="choose">
+        <div class="warren" id="warren" data-group="partner" aria-hidden="true"><span class="bunny" data-bunny="sit"></span><span class="bunny" data-bunny="loaf"></span><span class="bunny" data-bunny="sit"></span></div>
+        <div class="tabs" id="tabs" role="group" aria-label="Choose a scrapbook">
+          <button type="button" data-group="partner" aria-pressed="true">You two</button>
+          <button type="button" data-group="friends" aria-pressed="false">Best friends</button>
+          <button type="button" data-group="solo" aria-pressed="false">Just you</button>
+        </div>
       </div>
     </div>
     <div class="vine" id="vine"></div>
@@ -230,6 +238,7 @@
       <figure class="photo-card"><img src="assets/photos/christopher-columbus-park-2.jpg" loading="lazy" alt="A garden walkway covered in blue lights at night" width="900" height="600"><figcaption><b>Christopher Columbus Park</b></figcaption></figure>
       <figure class="photo-card"><img src="assets/photos/jamaica-pond.jpg" loading="lazy" alt="Jamaica Pond in Boston" width="960" height="639"><figcaption><b>Jamaica Pond</b></figcaption></figure>
     </div>
+    <button type="button" class="bunny" data-bunny="sit" aria-label="Give the bunny some love"></button>
   </section>
 </main>
 
@@ -249,13 +258,13 @@
       <li><a href="https://commons.wikimedia.org/wiki/File:Boston_Museum_of_Fine_Artes.jpg">Museum of Fine Arts</a>, Omar David Sandoval Sida, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Boston_Science_Museum_with_Theodore_Barbarossa_panels.jpg">Museum of Science</a>, AndrewTJay, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Boston_-_Boston_Public_Market_(48718568138).jpg">Boston Public Market</a>, Ajay Suresh, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Sloth_Climbing_in_Front_of_Another_(17915910338).jpg">Franklin Park Zoo sloths</a>, Eric Kilby, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Belle_%26_Sebastian,_Orpheum_Theater,_Boston_2024.jpg">Orpheum Theatre</a>, Kenneth C. Zirkel, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Food_Trucks.jpg">SoWa Open Market</a>, Sowaboston, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
     </ul>
-    <p>From Flickr: <a href="https://www.flickr.com/photos/8749778@N06/11257300285">Christopher Columbus Park</a> by Eric Kilby, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</p>
+    <p>From Flickr: <a href="https://www.flickr.com/photos/8749778@N06/11257300285">Christopher Columbus Park</a> and <a href="https://www.flickr.com/photos/8749778@N06/5176079891">Franklin Park Zoo capybara</a>, both by Eric Kilby, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</p>
   </details>
 </footer>
+<script src="bunny.js"></script>
 <script src="cities.js"></script>
 <script src="main.js"></script>
 <script src="demo.js"></script>

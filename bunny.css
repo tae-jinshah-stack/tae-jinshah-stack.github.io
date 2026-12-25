@@ -1,0 +1,79 @@
+.bunny { display: block; width: var(--bunny, 106px); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bunny:empty { display: none; }
+.bunny svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bunny .ear path { transform-origin: 0 0; }
+.bunny .left { --side: -1; }
+.bunny .right { --side: 1; }
+.bunny .eyes { transform-box: fill-box; transform-origin: center; }
+.bunny .love .plump, .heart-eyes, .bunny.happy .eyes { opacity: 0; }
+.bunny.happy .heart-eyes { opacity: 1; }
+.bunny .love { pointer-events: none; }
+
+.hero, .end { position: relative; }
+.hero .bunny, .end .bunny { position: absolute; z-index: 4; bottom: calc(var(--bunny) * -.08); }
+.hero .bunny { --bunny: 132px; left: calc(var(--side) + 20px); }
+.end .bunny { --bunny: 120px; left: calc(var(--side) + 250px); }
+.try .phone { position: relative; }
+.try .bunny { --bunny: 128px; position: absolute; z-index: 1; right: 62px; bottom: calc(100% - 7px); }
+
+.choose { display: grid; justify-items: end; }
+.warren { display: flex; align-items: end; gap: 10px; min-height: 142px; margin-right: 14px; }
+.warren .bunny { --bunny: 92px; }
+.warren[data-group=solo] .bunny:nth-child(n + 2), .warren[data-group=partner] .bunny:nth-child(n + 3) { display: none; }
+
+.vine { margin-top: 116px; }
+.vine .link { fill: none; stroke: #FFFCF5; stroke-width: 5; stroke-linecap: round; }
+.vine .bud { scale: 0; transform-box: fill-box; transform-origin: center; transition: scale .35s cubic-bezier(.3, 1.8, .5, 1); }
+.vine .bud.open { scale: 1; }
+.rider { --bunny: 94px; position: absolute; z-index: 2; left: 0; top: 0; margin: calc(var(--bunny) * -.985) 0 0 calc(var(--bunny) * -.5); }
+.vine .rider svg { position: static; height: auto; }
+.bunny .whole { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.opening, .opening body { background: var(--lavender); }
+.playing .top { opacity: 0; }
+.opening:not(.playing)::before { content: ''; position: fixed; inset: 0; z-index: 30; background: #F8D9DA; animation: give-up 0s 3s forwards; }
+.playing .bunny, .playing #demo { visibility: hidden; }
+.opening .collage .photo-card, .opened .collage .photo-card { animation: none; }
+@keyframes give-up { to { visibility: hidden; } }
+.opening-cover { position: fixed; inset: 0; z-index: 30; overflow: hidden; cursor: pointer; }
+.opening-cover svg { position: absolute; inset: 0; }
+.opening-cover .wall { fill: #F8D9DA; }
+.opening-cover .rim { fill: none; stroke-linejoin: round; }
+.opening-cover .shadow { fill: #593D38; opacity: .12; }
+.opening-cover .mitts path { fill: none; stroke-linecap: round; }
+.opening-cover button { position: absolute; right: max(18px, 3vw); top: 16px; min-width: 64px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 16px; background: #FFFCF5; color: var(--forest); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bunny.awake .ear path { animation: ear 3.3s linear 2; }
+  .bunny.awake .eyes { animation: blink 3.3s linear 2; }
+  .bunny.awake .whole { animation: bob 3.3s ease-in-out 2; }
+  .opened #demo { animation: fade-in .4s ease-out; }
+  .opened .top { animation: header-in .4s ease-out; }
+  .opened .hero .bunny { animation: pop-up .55s .15s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .warren .bunny { animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .warren .bunny:nth-child(2) { animation-delay: .08s; }
+  .warren .bunny:nth-child(3) { animation-delay: .16s; }
+}
+@keyframes ear { 0%, 50%, 100% { rotate: 0deg; } 25% { rotate: calc(var(--side) * 9deg); } 60% { rotate: calc(var(--side) * -4deg); } }
+@keyframes blink { 0%, 65%, 73%, 100% { scale: 1 1; } 69% { scale: 1 .1; } }
+@keyframes bob { 0%, 42%, 100% { translate: 0 0; } 22% { translate: 0 -6px; } 61% { translate: 0 -3px; } }
+@keyframes header-in { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-up { from { translate: 0 70%; opacity: 0; } }
+@keyframes pop-in { from { scale: 0; } }
+
+@media (max-width: 1160px) { .end { padding-bottom: 150px; } }
+@media (max-width: 960px) {
+  .hero .bunny { --bunny: 92px; left: auto; right: var(--side); }
+  .hero { padding-bottom: 116px; }
+  .try .phone { margin-top: 100px; }
+  .end .bunny { left: auto; right: var(--side); --bunny: 100px; }
+  .choose { justify-items: start; }
+  .warren { margin: 0 0 0 10px; }
+}
+@media (max-width: 700px) {
+  .warren { min-height: 111px; }
+  .warren .bunny { --bunny: 72px; }
+  .try .bunny { --bunny: 92px; right: 34px; }
+  .rider { --bunny: 74px; }
+}
