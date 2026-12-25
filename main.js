@@ -6,12 +6,12 @@
   function drawVine(box, memories, animate) {
     const width = box.clientWidth;
     if (!width) return;
-    const wide = width >= 960;
-    const card = wide ? 164 : Math.min(180, width * 0.41);
+    const wide = width >= 860;
+    const card = wide ? Math.min(190, width * 0.165) : Math.min(180, width * 0.41);
     const step = card * 1.14;
-    const height = wide ? 540 : step * (memories.length - 1) + card * 1.7;
+    const height = wide ? 520 : step * (memories.length - 1) + card * 1.7;
     const points = memories.map((_, i) => wide
-      ? { x: ((i + 0.5) / memories.length) * width, y: i % 2 ? 415 : 125 }
+      ? { x: ((i + 0.5) / memories.length) * width, y: i % 2 ? 390 : 130 }
       : { x: width * (i % 2 ? 0.755 : 0.245), y: card * 0.85 + i * step });
 
     const path = points.slice(1).reduce((d, p, i) => {
@@ -22,7 +22,7 @@
       + (wide ? `C${width - 20} ${points.at(-1).y} ${width - 10} 330 ${width + 30} 330` : '');
 
     box.style.height = `${height}px`;
-    box.innerHTML = `<svg aria-hidden="true"><path class="${animate ? 'grow' : ''}" pathLength="1" d="${path}" fill="none" stroke="#5E7C54" stroke-width="5" stroke-linecap="round"/><g fill="#7F9B70"></g></svg>${memories.map((m, i) => `
+    box.innerHTML = `<svg aria-hidden="true"><path class="${animate ? 'grow' : ''}" pathLength="1" d="${path}" fill="none" stroke="#25442C" stroke-width="5" stroke-linecap="round"/><g fill="#3D6145"></g></svg>${memories.map((m, i) => `
       <figure class="memory" style="left:${points[i].x}px;top:${points[i].y}px;width:${card}px;--tilt:${[-3, 2, -1.5, 3, -2][i % 5]}deg;font-size:${wide ? 17 : 15}px">
         <img src="${photo(m.photo)}" alt="" loading="lazy"><b>${escape(m.title)}</b><span>${m.when}</span></figure>`).join('')}`;
 
@@ -39,38 +39,38 @@
   }
 
   const groups = {
-    partner: { story: 'From a nervous first date to “same time next year?”', find: 'Find a date for you two', can: [
+    partner: { story: 'From a first date to “same time next year?”', find: 'Find a date for you two', can: [
       ['Link up when you’re both ready', 'You each choose which memories to share.'],
-      ['Keep one list', 'Save the places you want to try together.'],
-      ['Grow one vine', 'Put both your dates in one scrapbook, with notes to each other.'],
+      ['Keep a wishlist together', 'Save the places you want to try next.'],
+      ['Share a scrapbook', 'Both of you add dates and leave each other notes.'],
     ], memories: [
-      { photo: 'forsyth-park', title: 'Our first date', when: 'May' },
-      { photo: 'central-library', title: 'Hiding from the rain', when: 'June' },
-      { photo: 'aquarium', title: 'You named a penguin', when: 'August' },
-      { photo: 'arboretum-autumn', title: 'Leaves everywhere', when: 'October' },
-      { photo: 'lights-dinner', title: 'We dressed up', when: 'December' },
+      { photo: 'quincy-market', title: 'First date, two desserts', when: 'May' },
+      { photo: 'aquarium', title: 'You named a penguin', when: 'July' },
+      { photo: 'franklin-park-zoo-2', title: 'Found your twin', when: 'August' },
+      { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'October' },
+      { photo: 'christopher-columbus-park-2', title: 'OK, this was romantic', when: 'December' },
     ] },
-    friends: { story: 'Same three people, a new place every month.', find: 'Find a day out for your group', can: [
-      ['Start a group scrapbook', 'Everyone you invite can add their own dates.'],
-      ['See where friends have been', 'Read their tips and scores before you go.'],
-      ['Settle the plan', 'Send someone an idea and sort it out in messages.'],
+    friends: { story: 'Same friends, better plans.', find: 'Find a day out for your group', can: [
+      ['Start a scrapbook together', 'Up to six people, each adding their own dates.'],
+      ['See where your friends went', 'Check what they thought before you go.'],
+      ['Send a friend an idea', 'Share a place and talk it over in messages.'],
     ], memories: [
-      { photo: 'cafe-du-monde', title: 'Beignets, round two', when: 'April' },
-      { photo: 'barton-springs', title: 'We stayed until close', when: 'June' },
-      { photo: 'lands-end', title: 'We got very lost', when: 'July' },
-      { photo: 'millennium-park', title: 'Sam’s birthday', when: 'September' },
-      { photo: 'golden-park', title: 'Nobody won the game', when: 'November' },
+      { photo: 'boston-public-market', title: 'Snack draft, round one', when: 'April' },
+      { photo: 'sowa-market', title: 'Six trucks, zero regrets', when: 'June' },
+      { photo: 'boston-common', title: 'Nobody can throw', when: 'July' },
+      { photo: 'museum-of-science', title: 'Sam touched everything', when: 'September' },
+      { photo: 'symphony-hall', title: 'We own nice clothes?', when: 'November' },
     ] },
-    solo: { story: 'A year of taking yourself out.', find: 'Find something for just you', can: [
-      ['Keep it private', 'New journal entries are only for you until you say otherwise.'],
-      ['Rank your favorites', 'Rate each place and watch your own list take shape.'],
-      ['Look back', 'Play your dates as a short film whenever you like.'],
+    solo: { story: 'Take yourself out.', find: 'Find something for just you', can: [
+      ['Keep it private', 'Journal entries start out just for you.'],
+      ['Rank your favorites', 'Each new place finds its spot on your list.'],
+      ['Watch it back', 'Play your dates as a short film.'],
     ], memories: [
-      { photo: 'natural-history', title: 'One whole museum', when: 'March' },
-      { photo: 'public-garden', title: 'Lunch by the water', when: 'May' },
-      { photo: 'bainbridge-ferry', title: 'Phone off, long ride', when: 'August' },
-      { photo: 'japanese-garden', title: 'Coffee and no plans', when: 'October' },
-      { photo: 'griffith', title: 'A sunset for one', when: 'November' },
+      { photo: 'mfa', title: 'Stared at one painting', when: 'March' },
+      { photo: 'public-garden', title: 'Lunch with a duck', when: 'May' },
+      { photo: 'arboretum-skyline', title: 'Main character walk', when: 'August' },
+      { photo: 'gardner-museum', title: 'Would happily live here', when: 'October' },
+      { photo: 'central-library', title: 'Read four whole pages', when: 'November' },
     ] },
   };
   let group = 'partner';

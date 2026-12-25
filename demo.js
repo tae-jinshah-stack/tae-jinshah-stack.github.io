@@ -72,27 +72,31 @@
     { photo: 'gardner-museum', name: 'Gardner Museum', kind: 'Culture', area: 'Longwood', score: 9.3,
       memory: 'The quiet courtyard', comments: [['Rosa', 9.5, 'I gasped when I saw the courtyard.'], ['Jordan', 9, 'A great place to go alone, too.']] },
   ];
-  const ideas = lovelu.cities.flatMap((city) => city.ideas);
+  const { ideas } = lovelu.cities.find(({ name }) => name === 'Boston');
   const places = [
-    ...samples.map((place) => ({ ...place, city: 'Boston', idea: ideas.find((idea) => idea.photo === place.photo) })),
+    ...samples.map((place) => ({ ...place, idea: ideas.find((idea) => idea.photo === place.photo) })),
     ...ideas.filter((idea) => !samples.some((place) => place.photo === idea.photo)).map((idea) => ({
-      photo: idea.photo, name: idea.name, kind: idea.kind, area: idea.where ?? idea.city.label, city: idea.city.name, memory: `${idea.name}, finally`, comments: [], idea,
+      photo: idea.photo, name: idea.name, kind: idea.kind, area: idea.where ?? idea.city.label, memory: `${idea.name}, finally`, comments: [], idea,
     })),
   ];
   const plansFor = { partner: 'An idea for you two', friends: 'An idea for your group', solo: 'An idea for just you' };
   const feed = [
-    { from: 'Friends', who: 'Mira', with: 'With Theo · Saturday', place: 0, score: 9.5, text: 'Our third anniversary. Same bench as the first one.', likes: 12, comments: [['Noah', 'You two!!']] },
+    { from: 'Friends', who: 'Mira', with: 'With Theo · Saturday', place: 0, score: 9.5, text: 'Got there early and had the swan boats to ourselves.', likes: 12, comments: [['Noah', 'You two!!']] },
     { from: 'Friends', who: 'Priya', with: 'With 3 friends · Last week', place: 6, score: 8.5, text: 'Snack draft champion. I won’t be taking questions.', likes: 21, comments: [['Jordan', 'I was robbed.']] },
-    { from: 'Community', who: 'Rosa', with: 'On her own · Sunday', place: 7, score: 9.5, text: 'Took myself out for the afternoon. Ten out of ten company.', likes: 48, comments: [['Dana', 'Adding this to my list.']] },
+    { from: 'Community', who: 'Rosa', with: 'On her own · Sunday', place: 7, score: 9.5, text: 'Took myself out for the afternoon. Ten out of ten company.', likes: 48, comments: [['Dana', 'Solo dates are underrated.']] },
     { from: 'Community', who: 'Dana', with: 'With Lee · Last week', place: 5, score: 9, text: 'First date. We walked until it got dark.', likes: 63, comments: [['Rosa', 'So is there a second one?']] },
   ];
   const enjoyed = { 'Loved it': 1, 'Liked it': 0.78, 'It was okay': 0.53, 'Didn’t enjoy it': 0.25 };
   const again = { Definitely: 1, Probably: 0.76, Maybe: 0.52, No: 0.2 };
-  const estimate = (rating) => (0.4 * enjoyed[rating.enjoy] + 0.35 * again[rating.again]) / 0.75;
+  const estimate = ({ enjoy, again: back, compare, settled }) => {
+    if (settled !== undefined) return settled;
+    const answers = 0.4 * enjoyed[enjoy] + 0.35 * again[back];
+    return compare === undefined ? answers / 0.75 : answers + 0.25 * compare;
+  };
   function rank(ratings) {
     const n = ratings.length;
-    return [...ratings].reverse().sort((a, b) => estimate(b) - estimate(a)).map((rating, i) => ({
-      ...rating, position: i + 1, score: clamp(10 * (estimate(rating) * 0.88 + ((n - i + 1.5) / (n + 4)) * 0.12), 0.1, 9.9),
+    return [...ratings].reverse().sort((a, b) => (a.compare === undefined) - (b.compare === undefined) || estimate(b) - estimate(a)).map((rating, i) => ({
+      ...rating, position: i + 1, score: rating.compare === undefined ? undefined : clamp(10 * (estimate(rating) * 0.88 + ((n - i + 1.5) / (n + 4)) * 0.12), 0.1, 9.9),
     }));
   }
 
@@ -119,9 +123,9 @@
     list.push(m);
   }
   const fresh = () => ({
-    route: 'explore', from: 'explore', place: 0, city: 'Boston', choosing: false, who: null, mood: [], budget: lovelu.any, layout: 'photos', feed: 'Friends', saved: new Set([1]),
-    posts: feed.map((post) => ({ ...post, liked: false, comments: [...post.comments] })), tips: {},
-    ratings: [{ name: 'Boston Common', enjoy: 'Liked it', again: 'Definitely' }, { name: 'Arnold Arboretum', enjoy: 'Loved it', again: 'Definitely' }, { name: 'Symphony Hall', enjoy: 'Loved it', again: 'Probably' }],
+    route: 'explore', from: 'explore', place: 0, finding: false, who: null, mood: [], budget: lovelu.any, layout: 'photos', feed: 'Friends', saved: new Set([1]),
+    posts: feed.map((post) => ({ ...post, liked: false, comments: [...post.comments] })), tips: {}, asked: {}, request: true, chat: [['Mira', 'Public Garden on Sunday? Bring Theo.']],
+    ratings: [{ name: 'Boston Common', enjoy: 'Liked it', again: 'Definitely', compare: 0.3 }, { name: 'Arnold Arboretum', enjoy: 'Loved it', again: 'Definitely', compare: 0.8 }, { name: 'Symphony Hall', enjoy: 'Loved it', again: 'Probably', compare: 0.5 }],
     draft: {}, counted: false, joined: false, scroll: {}, seen: new Set(), hidden: new Set(),
     mine: [memory('boston-common', 'A slow Saturday', 'Sep 12', 0, { where: 'Boston Common', liked: true }), memory('arboretum-autumn', 'Peak leaves', 'Oct 17', 1, { where: 'Arnold Arboretum' }), memory('symphony-hall', 'Our fancy night', 'Nov 27', 2, { where: 'Symphony Hall', liked: true })],
     ours: Object.assign([memory('arboretum-autumn', 'Peak leaves', 'Oct 17', 2, { by: 'You' }), memory('symphony-hall', 'Our fancy night', 'Nov 27', 3, { by: 'You', liked: true })], { waiting: 2 }),
@@ -130,7 +134,7 @@
 
   let photos;
   const preload = () => (photos ??= Promise.race([
-    Promise.all([...samples.map((p) => p.photo), 'symphony-hall', 'arboretum-skyline', 'golden-park'].map((name) => {
+    Promise.all([...samples.map((p) => p.photo), 'symphony-hall', 'arboretum-skyline'].map((name) => {
       const image = new Image();
       image.src = photo(name);
       return image.decode().catch(() => {}).then(() => image);
@@ -282,7 +286,7 @@
     return { el, sync, settle, moveTo, hold, card: (m) => cards.get(m.id) };
   }
 
-  function createPhone(root, { did = () => {}, routed = () => {} } = {}) {
+  function createPhone(root, { start = 'explore', did = () => {}, routed = () => {} } = {}) {
     let state = fresh();
     let board;
     let page;
@@ -306,20 +310,37 @@
     const ratingFor = (name) => rank(state.ratings).find((rating) => rating.name === name);
     const isAdded = (index) => state.mine.some((m) => m.where === places[index].name && m.fromRating);
     const line = ([who, text]) => `<li><b>${who}</b> · ${escape(text)}</li>`;
-    const tipLine = ([who, score, text]) => `<li>${face(who)}<div><b>${who}</b>${badge(score)}<br><span class="quiet">${escape(text)}</span></div></li>`;
+    const answersFor = (score) => (score >= 9 ? ['Loved it', 'Definitely'] : score >= 8.5 ? ['Liked it', 'Definitely'] : ['Liked it', 'Probably']);
+    const tipLine = ([[enjoy, back], text, yours]) => `<li><div>${yours ? '<span class="eyebrow">Yours, posted without your name</span>' : ''}<b>${enjoy}</b><span class="quiet"> · Would do it again: ${back}</span>${text ? `<br>${escape(text)}` : ''}</div></li>`;
     const dates = (n) => `${n} ${n === 1 ? 'date' : 'dates'}`;
-    const pairText = () => (state.joined ? 'You and Sam can both add, move and favorite dates.' : 'Invite your partner or a friend to build one with you.');
+    const pairText = () => (state.joined ? 'Sam accepted (sample). Now you can both add dates and leave notes.' : 'Invite your partner or a friend to build one with you.');
+    const plan = () => state.who ?? 'partner';
+    const rival = () => {
+      const name = places[state.place].name;
+      const mine = state.ratings.find((rating) => rating.name === name);
+      const others = state.ratings.filter((rating) => rating !== mine);
+      const ranked = others.filter((rating) => rating.compare !== undefined);
+      return (ranked.length ? ranked : others).sort((a, b) => Math.abs(estimate(a) - estimate(mine)) - Math.abs(estimate(b) - estimate(mine)))[0];
+    };
+    const place = (rating) => (rating.score === undefined ? 'Not ranked yet' : `#${rating.position}`);
+    const placeNamed = (name) => places.find((p) => p.name === name);
 
-    const journalTop = (route) => `<div class="stack"><div class="row"><h3 class="serif grow-1">Journal</h3><span class="badge lock">${icon('lock', 14)}${route === 'shared' ? 'Just you two' : 'Private'}</span></div>
-      <div class="segment edge${route === 'journal' ? '' : ' second'}" role="group" aria-label="Journal view"><button type="button" data-act="go" data-id="journal" aria-pressed="${route === 'journal'}">${icon('list', 17)}List</button>
+    const journalTop = (route) => `<div class="stack"><div class="row"><h3 class="serif grow-1">Journal</h3><span class="badge lock">${icon('lock', 14)}<span>${route === 'shared' && state.joined ? 'Just you two' : 'Private'}</span></span></div>
+      <div class="segment edge${route === 'journal' ? '' : ' second'}" role="group" aria-label="Journal view"><button type="button" data-act="go" data-id="journal" aria-pressed="${route === 'journal'}">${icon('list', 17)}Rankings</button>
       <button type="button" data-act="go" data-id="book" aria-pressed="${route !== 'journal'}">${icon('leaf', 17)}Scrapbook</button></div>
       ${route === 'journal' ? '' : chips('Whose scrapbook', 'go', [['book', 'Just mine'], ['shared', 'With Sam']], route)}</div>`;
     const keys = () => `<div class="keys">${[['time', 'Green vine: time', ''], ['gold', 'Gold vine: likes', ' class="gold-key"']].map(([id, name, look]) =>
       `<button type="button" role="switch" data-act="vine" data-id="${id}" aria-checked="${!state.hidden.has(id)}"><i${look}></i>${name}</button>`).join('')}</div>`;
-    const postList = () => state.posts.map((post, i) => {
+    const asking = { sent: 'Request sent', friends: 'You’re friends (sample)' };
+    const addButton = (who) => `<button type="button" class="fill line add" data-act="add" data-id="${who}"${state.asked[who] ? ' aria-disabled="true"' : ''}>${icon(state.asked[who] === 'friends' ? 'check' : 'people', 17)}<span>${asking[state.asked[who]] ?? `Add ${who} as a friend`}</span></button>`;
+    const inbox = () => `<div class="section"><h4>Requests</h4>${state.request ? `<div class="row">${face('Jordan')}<p class="grow-1 strong">Jordan</p></div><div class="row"><button type="button" class="fill grow-1" data-act="answer" data-id="yes">Accept</button><button type="button" class="fill line grow-1" data-act="answer" data-id="no">Decline</button></div>` : '<p class="quiet">No incoming requests.</p>'}</div>
+      <div class="section"><h4>Messages</h4><div class="row">${face('Mira')}<p class="strong">Mira</p></div><ul class="lines">${state.chat.map(line).join('')}</ul>
+      <form class="reply" data-form="chat"><label class="field">Message Mira<input maxlength="90" autocomplete="off"></label><button type="submit" class="fill line">Send</button></form></div>`;
+    const postList = () => (state.feed === 'Inbox' ? inbox() : posts());
+    const posts = () => state.posts.map((post, i) => {
       if (post.from !== state.feed) return '';
       const p = places[post.place];
-      return `<article class="post" data-post="${i}"><div class="row">${face(post.who)}<div class="grow-1"><p class="strong">${post.who}</p><p class="quiet">${post.with}</p></div>${badge(post.score)}</div><p>${post.text}</p>
+      return `<article class="post" data-post="${i}"><div class="row">${face(post.who)}<div class="grow-1"><p class="strong">${post.who}</p><p class="quiet">${post.with}</p></div>${badge(post.score)}</div>${post.from === 'Community' ? addButton(post.who) : ''}<p>${post.text}</p>
         <button type="button" class="open" data-act="place" data-id="${post.place}"><img src="${photo(p.photo)}" alt="" decoding="sync"><span><span><b>${p.name}</b>${about(p)}</span>${icon('next', 17)}</span></button>
         <div class="acts"><button type="button" class="act" data-act="like" data-id="${i}" aria-pressed="${post.liked}" aria-label="Like ${post.who}’s date">${icon('heart')}<span>${post.likes + (post.liked ? 1 : 0)}</span></button>
         <button type="button" class="act" data-act="comment" data-id="${i}" aria-expanded="false" aria-label="Comment on ${post.who}’s date">${icon('bubble')}<span>${post.comments.length}</span></button>
@@ -328,24 +349,23 @@
         <div class="fold"><div><form class="reply" data-form="comment" data-id="${i}"><label class="field">Write a comment<input maxlength="90" autocomplete="off"></label><button type="submit" class="fill line">Post comment</button></form></div></div></article>`;
     }).join('');
 
-    const cards = () => places.map((p, i) => (p.city !== state.city ? '' : `<div class="spot" data-place="${i}"><button type="button" class="open" data-act="place" data-id="${i}"><img src="${photo(p.photo)}" alt="" decoding="sync"><b>${p.name}</b><small>${about(p)}</small>${badge(p.score)}</button>
-          <button type="button" class="square" data-act="save" data-id="${i}" aria-pressed="${state.saved.has(i)}" aria-label="Save ${p.name} to wishlist">${icon('save', 19)}</button></div>`)).join('');
+    const cards = () => places.map((p, i) => `<div class="spot" data-place="${i}"><button type="button" class="open" data-act="place" data-id="${i}"><img src="${photo(p.photo)}" alt="" decoding="sync"><b>${p.name}</b><small>${about(p)}</small>${badge(p.score)}</button>
+          <button type="button" class="square" data-act="save" data-id="${i}" aria-pressed="${state.saved.has(i)}" aria-label="Save ${p.name} to wishlist">${icon('save', 19)}</button></div>`).join('');
 
     const screens = {
-      explore: () => `<h3>Explore</h3>
-        <button type="button" class="city-now" data-act="cities" aria-expanded="${state.choosing}"><span>${state.city}</span>${icon('down', 18)}</button>
-        <div class="fold city-list${state.choosing ? ' open' : ''}"><div>${chips('Choose a city', 'city', lovelu.cities.map(({ name }) => [name, name]), state.city, true)}</div></div>
-        <div class="asks">${questions.map(([key, ask, options]) => `<div><p>${ask}</p>${chips(ask, key, Object.entries(options), state[key], true)}</div>`).join('')}
+      explore: () => `<div class="row"><h3 class="grow-1">Explore</h3><span class="strong quiet">Boston</span></div>
+        <button type="button" class="fill wide find-date" data-act="finder" aria-expanded="${state.finding}"><span>Find a date</span>${icon('down', 18)}</button>
+        <div class="fold finder${state.finding ? ' open' : ''}"><div><div class="asks">${questions.map(([key, ask, options]) => `<div><p>${ask}</p>${chips(ask, key, Object.entries(options), state[key], true)}</div>`).join('')}
           <div class="spend"><div class="row"><p class="grow-1">How much do you want to spend?</p><output>${lovelu.budgetLabel(state.budget)}</output></div>
           <input type="range" min="0" max="${lovelu.any}" step="1" value="${state.budget}" aria-label="Budget per person" aria-valuetext="${lovelu.budgetLabel(state.budget)}">
-          <div class="row ends"><button type="button" data-act="budget" data-id="0">Free</button><button type="button" data-act="budget" data-id="${lovelu.any}">Any budget</button></div></div></div>
+          <div class="row ends"><button type="button" data-act="budget" data-id="0">Free</button><button type="button" data-act="budget" data-id="${lovelu.any}">Any budget</button></div></div></div></div></div>
         <div class="segment${state.layout === 'list' ? ' second' : ''}" role="group" aria-label="Show places as">${[['photos', 'Photos'], ['list', 'List']].map(([id, name]) =>
           `<button type="button" data-act="layout" data-id="${id}" aria-pressed="${state.layout === id}">${icon(id, 17)}${name}</button>`).join('')}</div>
         <p class="results quiet"></p>
         <div class="cards" data-layout="${state.layout}">${cards()}</div>
-        <div class="panel none" hidden><h4>Nothing here fits that yet</h4><p class="quiet">Change an answer, try another city, or start fresh.</p><button type="button" class="fill line" data-act="clear">Clear my answers</button></div>`,
+        <div class="panel none" hidden><h4>Nothing here fits that yet</h4><p class="quiet">Change an answer or start fresh.</p><button type="button" class="fill line" data-act="clear">Clear my answers</button></div>`,
 
-      friends: () => `${logo}<h3>Friends</h3><p class="quiet">Sample activity</p><div class="whose">${chips('Whose dates', 'feed', [['Friends', 'Friends'], ['Community', 'Community']], state.feed)}</div>
+      friends: () => `${logo}<h3>Friends</h3><p class="quiet">Sample people and posts</p><div class="whose">${chips('Friends sections', 'feed', [['Friends', 'Feed'], ['Community', 'Community'], ['Inbox', 'Inbox']], state.feed)}</div>
         <div class="posts">${postList()}</div>`,
 
       place: () => {
@@ -353,13 +373,13 @@
         const tip = tipFor(state.place);
         const mine = tip === undefined ? undefined : ratingFor(p.name);
         return `<button type="button" class="back" data-act="back">${icon('back', 22)}<span>${{ friends: 'Back to Friends', score: 'Back to my score', profile: 'Back to Profile' }[state.from] ?? 'Place details'}</span></button>
-          <img class="cover" src="${photo(p.photo)}" alt="${p.name}" decoding="sync"><h3>${p.name}</h3><p class="quiet where-it-is">${about(p)}${p.score === undefined ? '' : ' · Boston'}</p>
+          <img class="cover" src="${photo(p.photo)}" alt="${p.name}" decoding="sync"><h3>${p.name}</h3><p class="quiet where-it-is">${about(p)}${p.score === undefined ? '' : ', Boston'}</p>
           <div class="row"><button type="button" class="fill grow-1" data-act="${mine ? 'scrap' : 'visit'}" data-id="${state.place}">${mine ? `${icon('book', 19)}${isAdded(state.place) ? 'See it in my scrapbook' : 'Add to my scrapbook'}` : `${icon('log', 19)}Log visit`}</button>
           <button type="button" class="square" data-act="save" data-id="${state.place}" aria-pressed="${state.saved.has(state.place)}" aria-label="Save ${p.name} to wishlist">${icon('save', 19)}</button></div>
-          ${mine ? `<button type="button" class="fill text wide" data-act="visit" data-id="${state.place}">Your score is ${mine.score.toFixed(1)}. Change it</button>` : ''}
-          <div class="section"><h4>${plansFor[state.who ?? 'partner']}</h4><p>${p.idea.plans[state.who ?? 'partner']}</p></div>
-          ${p.comments.length ? `<div class="section"><div class="row"><span class="eyebrow grow-1">Sample ratings</span>${badge(p.score, ' / 10')}</div></div>` : ''}
-          <div class="section"><h4>What people say</h4><ul class="tips">${tip ? tipLine(['You', mine.score, tip]) : ''}${p.comments.map(tipLine).join('')}</ul>${tip || p.comments.length ? '' : '<p class="quiet">No tips yet. Log a visit and leave the first one.</p>'}</div>
+          ${mine ? `<button type="button" class="fill text wide" data-act="visit" data-id="${state.place}">${mine.score === undefined ? 'You logged this. Change it' : `Your score is ${mine.score.toFixed(1)}. Change it`}</button>` : ''}
+          <div class="section"><h4>${plansFor[plan()]}</h4><p>${p.idea.plans[plan()]}</p></div>
+          ${p.comments.length ? `<div class="section"><div class="row"><span class="eyebrow grow-1">Sample community score</span>${badge(p.score, ' / 10')}</div></div>` : ''}
+          <div class="section"><h4>Anonymous reviews</h4>${p.comments.length ? '<p class="quiet">Sample reviews</p>' : ''}<ul class="tips">${mine ? tipLine([[mine.enjoy, mine.again], tip, true]) : ''}${p.comments.map(([, score, text]) => tipLine([answersFor(score), text])).join('')}</ul>${mine || p.comments.length ? '' : '<p class="quiet">No reviews yet. Log a visit and leave the first one.</p>'}</div>
           <div class="section"><h4>Before you go</h4><dl class="facts">${[['Hours', p.idea.hours], ['Cost', p.idea.cost], ['Booking', p.idea.book]].map(([name, text]) => (text ? `<dt>${name}</dt><dd>${text}</dd>` : '')).join('')}</dl></div>
           ${p.idea.site ? `<a class="fill text" href="${p.idea.site}" target="_blank" rel="noopener">${icon('globe', 19)}Official website<span class="unseen"> (opens in a new tab)</span></a>` : ''}`;
       },
@@ -367,9 +387,9 @@
       log: () => {
         const { place, enjoy, again: back, tip } = state.draft;
         if (place === undefined) {
-          return `${logo}<div class="stack"><h3>Quick log</h3><p class="quiet">Pick a place, then answer two quick questions.</p>
-            <label class="field">Find a place<input class="find" placeholder="Search ${state.city}" maxlength="40" autocomplete="off"></label>
-            <div><p class="strong found">Places to try</p>${places.map((p, i) => (p.city === state.city ? row('pick', i, kinds[p.kind], p.name, about(p)) : '')).join('')}<p class="quiet nothing" hidden>No matching places. Try a shorter name.</p></div></div>`;
+          return `${logo}<div class="stack"><h3>Quick log</h3><p class="quiet">Pick a place you’ve been, then answer two quick questions.</p>
+            <label class="field">Find a place<input class="find" placeholder="Search Boston" maxlength="40" autocomplete="off"></label>
+            <div><p class="strong found">Boston places</p>${places.map((p, i) => row('pick', i, kinds[p.kind], p.name, about(p))).join('')}<p class="quiet nothing" hidden>No matching places. Try a shorter name.</p></div></div>`;
         }
         const p = places[place];
         const names = (options) => Object.keys(options).map((name) => [name, name]);
@@ -377,22 +397,30 @@
           <button type="button" class="fill text" data-act="unpick">Change place</button></div>
           <p class="strong">How was your experience?</p>${chips('How was your experience?', 'enjoy', names(enjoyed), enjoy)}
           <div class="fold again${enjoy ? ' open' : ''}"><div class="stack"><p class="strong">Would you do it again?</p>${chips('Would you do it again?', 'again', names(again), back)}</div></div>
-          <div class="fold finish${enjoy && back ? ' open' : ''}"><div class="stack"><label class="field tip">Leave a public tip (optional)<textarea rows="2" maxlength="90" placeholder="What should the next person know?">${escape(tip ?? '')}</textarea></label>
-          <button type="button" class="fill" data-act="finish">Save visit</button><p class="quiet">Your visit stays in your private journal. Your tip shows on the place page.</p></div></div></div>`;
+          <div class="fold finish${enjoy && back ? ' open' : ''}"><div class="stack"><label class="field tip">Add a note (optional)<textarea rows="2" maxlength="90" placeholder="What should the next person know?">${escape(tip ?? '')}</textarea></label>
+          <button type="button" class="fill" data-act="finish">Next</button><p class="quiet">In the app you choose who sees it. Here, it posts without your name.</p></div></div></div>`;
+      },
+
+      compare: () => {
+        const other = placeNamed(rival().name);
+        const side = (id, p) => `<button type="button" class="versus" data-act="prefer" data-id="${id}"><img src="${photo(p.photo)}" alt="" decoding="sync"><b>${p.name}</b></button>`;
+        return `${logo}<div class="stack"><h3>Which would you rather do again?</h3><p class="quiet">Comparing places is how your list gets its order.</p>
+          <div class="pairing">${side('new', places[state.place])}${side('old', other)}</div>
+          <div class="row"><button type="button" class="fill line grow-1" data-act="prefer" data-id="both">Both equally</button><button type="button" class="fill text grow-1" data-act="prefer" data-id="skip">Skip</button></div></div>`;
       },
 
       score: () => {
         const p = places[state.place];
         const mine = ratingFor(p.name);
         return `${logo}<div class="stack"><div class="panel outcome"><p class="quiet">${about(p)}</p><h3>${p.name}</h3>
-          <div class="row"><div class="grow-1"><div class="your-score">Your score<strong>${mine.score.toFixed(1)}</strong></div><p class="strong">#${mine.position} of your ${state.ratings.length} experiences</p></div><img src="${photo(p.photo)}" alt="" decoding="sync"></div></div>
+          <div class="row"><div class="grow-1"><div class="your-score">${mine.score === undefined ? 'Saved<strong>Logged</strong>' : `Your score<strong>${mine.score.toFixed(1)}</strong>`}</div><p class="strong">${mine.score === undefined ? 'Compare it next time to get a score.' : `#${mine.position} of your ${state.ratings.length} experiences`}</p></div><img src="${photo(p.photo)}" alt="" decoding="sync"></div></div>
           <button type="button" class="fill" data-act="scrap" data-id="${state.place}">${icon('book', 19)}${isAdded(state.place) ? 'See it in my scrapbook' : 'Add to my scrapbook'}</button>
-          <button type="button" class="fill line" data-act="place" data-id="${state.place}">${tipFor(state.place) ? 'See my tip on the place page' : 'See the place page'}</button>
+          <button type="button" class="fill line" data-act="place" data-id="${state.place}">${tipFor(state.place) ? 'See my note on the place page' : 'See the place page'}</button>
           <button type="button" class="fill text" data-act="visit" data-id="${state.place}">Change my rating</button></div>`;
       },
 
-      journal: () => `${journalTop('journal')}<div>${[...state.mine].reverse().map((m) => `<div class="memory-row"><img src="${photo(m.photo)}" alt="" decoding="sync"><div><span class="quiet">${m.when}</span><b>${escape(m.title)}</b><span class="quiet">${m.where}</span><span class="badge lock">Private</span></div>
-        <button type="button" class="square" data-act="love" data-id="${m.id}" aria-pressed="${m.liked}" aria-label="Favorite ${escape(m.title)}">${icon('heart', 20)}</button></div>`).join('')}</div>`,
+      journal: () => `${journalTop('journal')}<div>${rank(state.ratings).map((rating) => `<div class="memory-row"><img src="${photo(placeNamed(rating.name).photo)}" alt="" decoding="sync"><div><span class="quiet">${place(rating)}</span><b>${rating.name}</b><span class="quiet">${rating.enjoy} · Again: ${rating.again}</span></div>${rating.score === undefined ? '<span class="badge">Logged</span>' : badge(rating.score)}</div>`).join('')}</div>
+        <button type="button" class="fill line wide more" data-act="tab" data-id="log">Rate another place</button>`,
 
       book: () => `${journalTop('book')}<p class="quiet how">Drag a date to move it. Tap its heart to add it to the gold vine.</p><div class="here"></div>${keys()}<button type="button" class="fill line wide" data-act="tidy">Tidy up</button>`,
 
@@ -402,9 +430,9 @@
         <div class="fold notes${state.joined ? ' open' : ''}"><div><div class="section"><h4>Notes to each other</h4><ul class="lines">${state.notes.map(line).join('')}</ul>
         <form class="reply" data-form="note"><label class="field">Write a note to Sam<input maxlength="90" autocomplete="off"></label><button type="submit" class="fill line">Post note</button></form></div></div></div>`,
 
-      profile: () => `${logo}<div class="row"><span class="face-dot big" aria-hidden="true">Me</span><div><h4>You</h4><p class="quiet">Sample profile · ${state.city}</p></div></div>
-        <div class="section">${row('go', 'book', 'leaf', 'Scrapbook', `${dates(state.mine.length)} on your vine`)}${row('go', 'shared', 'people', state.joined ? 'Our scrapbook' : 'Make it together', state.joined ? `You and Sam, ${dates(state.ours.length)}` : 'Share a scrapbook with someone')}</div>
-        <div class="section"><h4>Your top places</h4>${rank(state.ratings).slice(0, 4).map((rating) => `<div class="row"><span class="quiet">#${rating.position}</span><b class="grow-1">${rating.name}</b>${badge(rating.score)}</div>`).join('')}</div>
+      profile: () => `${logo}<div class="row"><span class="face-dot big" aria-hidden="true">Me</span><div><h4>You</h4><p class="quiet">Sample profile · Boston</p></div></div>
+        <div class="section">${row('go', 'book', 'leaf', 'Scrapbook', `${dates(state.mine.length)} on your vine`)}${row('go', 'shared', 'people', state.joined ? 'Our scrapbook' : 'Share a scrapbook', state.joined ? `You and Sam, ${dates(state.ours.length)}` : 'With your partner or a friend')}</div>
+        <div class="section"><h4>Your top places</h4>${rank(state.ratings).slice(0, 4).map((rating) => `<div class="row"><span class="quiet">${place(rating)}</span><b class="grow-1">${rating.name}</b>${rating.score === undefined ? '<span class="badge">Logged</span>' : badge(rating.score)}</div>`).join('')}</div>
         <div class="section"><h4>Wishlist</h4>${[...state.saved].map((i) => row('place', i, kinds[places[i].kind], places[i].name, about(places[i]))).join('') || '<p class="quiet">Save a place in Explore and it will wait for you here.</p>'}</div>`,
     };
 
@@ -433,7 +461,7 @@
       const show = list.map((el) => fits(places[el.dataset.place]));
       const count = show.filter(Boolean).length;
       const quiet = still || calm.matches;
-      from.querySelector('.results').textContent = `${count} ${count === 1 ? 'place' : 'places'} in ${state.city}${state.city === 'Boston' ? ' · Sample scores' : ''}`;
+      from.querySelector('.results').textContent = `${count} ${count === 1 ? 'place' : 'places'} · Sample scores`;
       if (!quiet) {
         const leaving = list.filter((el, i) => !show[i] && !el.hidden).map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: 'forwards' }));
         await Promise.all(leaving.map((a) => a.finished.catch(() => {})));
@@ -454,7 +482,7 @@
       });
     }
 
-    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', book: 'journal', shared: 'journal' }[route] ?? route);
+    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', compare: 'log', book: 'journal', shared: 'journal' }[route] ?? route);
     function show(route, how) {
       const old = page;
       if (old) state.scroll[state.route] = old.scrollTop;
@@ -518,7 +546,7 @@
     function countUp() {
       const strong = page.querySelector('.your-score strong');
       const { score } = ratingFor(places[state.place].name);
-      if (!calm.matches) frames(1000, (t) => { strong.textContent = (score * (1 - (1 - t) ** 3)).toFixed(1); });
+      if (score !== undefined && !calm.matches) frames(1000, (t) => { strong.textContent = (score * (1 - (1 - t) ** 3)).toFixed(1); });
     }
 
     const actions = {
@@ -594,9 +622,45 @@
         state.tips[name] = (tip ?? '').trim();
         state.place = place;
         state.draft = {};
+        show('compare', 'push');
+      },
+      prefer: (id) => {
+        const mine = state.ratings.find((rating) => rating.name === places[state.place].name);
+        const other = estimate(rival());
+        mine.compare = { new: 1, both: 0.5, old: 0 }[id];
+        if (id === 'new') mine.settled = Math.max(estimate(mine), other + 0.001);
+        if (id === 'old') mine.settled = Math.min(estimate(mine), other - 0.001);
         show('score', 'push');
         countUp();
         did('rate');
+      },
+      add: (who, el) => {
+        if (state.asked[who]) return;
+        const mine = state;
+        const paint = (step) => {
+          mine.asked[who] = step;
+          if (mine !== state) return;
+          for (const button of page.querySelectorAll(`[data-act=add][data-id="${who}"]`)) {
+            button.setAttribute('aria-disabled', 'true');
+            button.querySelector('span').textContent = asking[step];
+          }
+        };
+        paint('sent');
+        pop(el.querySelector('svg'));
+        setTimeout(() => paint('friends'), 1500);
+        did('add');
+      },
+      answer: (id) => {
+        state.request = false;
+        const list = page.querySelector('.posts');
+        list.innerHTML = postList();
+        if (id === 'yes') list.querySelector('.quiet').textContent = 'You and Jordan are friends now.';
+        page.focus({ preventScroll: true });
+      },
+      finder: (id, el) => {
+        state.finding = !state.finding;
+        el.setAttribute('aria-expanded', String(state.finding));
+        open(page.querySelector('.finder'), state.finding);
       },
       scrap: (id) => {
         const p = places[id];
@@ -623,9 +687,10 @@
       invite: () => {
         if (state.joined) return;
         state.joined = true;
+        page.querySelector('.lock span').textContent = 'Just you two';
         const { ours } = state;
         ours.waiting = 0;
-        ours.unshift(memory('arboretum-skyline', 'That pink sunset', 'Mar 8', 0, { by: 'Sam', liked: true }), memory('golden-park', 'The long way home', 'Jun 14', 1, { by: 'Sam' }));
+        ours.unshift(memory('arboretum-skyline', 'That pink sunset', 'Mar 8', 0, { by: 'Sam', liked: true }), memory('jamaica-pond', 'The long way home', 'Jun 14', 1, { by: 'Sam' }));
         const height = boardHeight(ours);
         const taken = [0, 1].map((i) => spotAt(i, height));
         taken.forEach((spot, i) => { [ours[i].x, ours[i].y] = spot; });
@@ -670,33 +735,14 @@
       sift();
     };
     actions.budget = (id) => spend(Number(id));
-    actions.cities = (id, el) => {
-      state.choosing = !state.choosing;
-      el.setAttribute('aria-expanded', String(state.choosing));
-      open(page.querySelector('.city-list'), state.choosing);
-    };
-    actions.city = (id) => {
-      const button = page.querySelector('.city-now');
-      if (page.querySelector('.city-list').contains(document.activeElement)) button.focus({ preventScroll: true });
-      actions.cities(null, button);
-      if (id === state.city) return;
-      state.city = id;
-      choose('city', id);
-      button.firstElementChild.textContent = id;
-      const here = page;
-      swap(here.querySelector('.cards'), () => {
-        here.querySelector('.cards').innerHTML = cards();
-        if (page === here) sift(true);
-      });
-      did('city');
-    };
 
     function say(form) {
       const input = form.querySelector('input');
       const text = input.value.trim();
       if (!text) return;
-      const note = form.dataset.form === 'note';
-      const list = note ? state.notes : state.posts[form.dataset.id].comments;
+      const kind = form.dataset.form;
+      const note = kind !== 'comment';
+      const list = { note: state.notes, chat: state.chat }[kind] ?? state.posts[form.dataset.id].comments;
       list.push(['You', text]);
       const lines = (note ? page : form.closest('.post')).querySelector('.lines');
       lines.append(make(line(['You', text])));
@@ -728,10 +774,10 @@
         button.hidden = !hit;
         count += hit;
       }
-      page.querySelector('.found').textContent = words ? 'Matching places' : 'Places to try';
+      page.querySelector('.found').textContent = words ? 'Matching places' : 'Boston places';
       page.querySelector('.nothing').hidden = count > 0;
     });
-    show('explore');
+    show(start);
 
     return {
       touch, go, say,
@@ -740,7 +786,7 @@
       get page() { return page; },
       get board() { return board; },
       get state() { return state; },
-      openCities() { if (!state.choosing) actions.cities(null, page.querySelector('.city-now')); page.scrollTop = 0; },
+      openFeed(id) { if (state.feed !== id) { state.feed = id; show('friends', 'fade'); } },
       openComment() { const el = page.querySelector('[data-act=comment]'); if (el.getAttribute('aria-expanded') === 'false') actions.comment(el.dataset.id, el); },
       reset(route = 'explore', prepare = () => {}) {
         state = fresh();
@@ -755,7 +801,7 @@
   const play = document.querySelector('#play');
   const steps = [...document.querySelectorAll('#steps button')];
   if (watch && play) {
-    const partOf = { explore: 0, place: 0, friends: 1, log: 2, score: 2, journal: 3, book: 3, shared: 4 };
+    const partOf = { friends: 0, explore: 1, place: 1, log: 2, compare: 2, score: 2, journal: 3, book: 3, shared: 4 };
     let run = 0;
     let touring = false;
     let started = false;
@@ -763,9 +809,9 @@
     let shown = 0;
     let at = { x: 180, y: 560 };
     const highlight = (now) => steps.forEach((button, i) => { if (i === now) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current'); });
-    const phone = createPhone(watch, { routed: (route, state) => {
+    const phone = createPhone(watch, { start: 'friends', routed: (route, state) => {
       if (touring) return;
-      const now = route === 'place' && state.from === 'friends' ? 1 : partOf[route];
+      const now = route === 'place' && state.from === 'friends' ? 0 : partOf[route];
       if (now !== undefined) part = now;
       highlight(now);
       if (started) play.textContent = part ? 'Continue the tour' : 'Play the tour';
@@ -849,21 +895,24 @@
       const parts = [
         async () => {
           await rest(1000);
+          await tap('[data-act=feed][data-id=Community]'); await rest(1300);
+          const form = phone.find('.reply');
+          await scrollTo(phone.page.scrollTop + center(phone.find('[data-act=like]')).y - watch.clientHeight * 0.45);
+          await tap('[data-act=like]'); await wait(400);
+          await tap('[data-act=comment]'); await wait(400);
+          await type(form.querySelector('input'), 'Adding this to my list!');
+          await tap('.reply button', () => phone.say(form)); await rest(1000);
+          await tap('[data-act=add]'); await rest(2200);
+        },
+        async (jumped) => {
+          if (!jumped) await tap('[data-act=tab][data-id=explore]');
+          await rest(900);
+          await tap('[data-act=finder]'); await rest(600);
           await tap('[data-act=who][data-id=partner]'); await wait(360);
           await tap('[data-act=mood][data-id=slow]'); await wait(360);
           await tap('[data-act=budget][data-id="0"]'); await rest(900);
           await tap('[data-act=place][data-id="0"]'); await rest(1400);
           await reveal(phone.find('.tips').lastElementChild, 0.9); await rest(1500);
-        },
-        async (jumped) => {
-          if (!jumped) await tap('[data-act=tab][data-id=friends]');
-          await rest(1500);
-          const form = phone.find('.reply');
-          await scrollTo(phone.page.scrollTop + center(phone.find('[data-act=like]')).y - watch.clientHeight * 0.45);
-          await tap('[data-act=like]'); await wait(400);
-          await tap('[data-act=comment]'); await wait(400);
-          await type(form.querySelector('input'), 'Happy anniversary!');
-          await tap('.reply button', () => phone.say(form)); await rest(1000);
         },
         async (jumped) => {
           if (!jumped) await tap('[data-act=tab][data-id=log]');
@@ -873,7 +922,8 @@
           await tap('[data-id="Definitely"]'); await wait(380);
           await reveal(phone.find('[data-act=finish]'), 0.8);
           await type(phone.find('.tip textarea'), places[0].tip);
-          await tap('[data-act=finish]'); await rest(2000);
+          await tap('[data-act=finish]'); await rest(1300);
+          await tap('[data-act=prefer][data-id=new]'); await rest(2000);
         },
         async (jumped) => {
           if (!jumped) await tap('[data-act=scrap]');
@@ -914,9 +964,9 @@
       ];
       const prepare = (state) => {
         const p = places[0];
-        if (first > 1) { state.posts[0].liked = true; state.posts[0].comments.push(['You', 'Happy anniversary!']); }
+        if (first > 0) { state.posts[2].liked = true; state.posts[2].comments.push(['You', 'Adding this to my list!']); state.asked.Rosa = 'friends'; }
         if (first > 2) {
-          state.ratings.push({ name: p.name, enjoy: 'Loved it', again: 'Definitely' });
+          state.ratings.push({ name: p.name, enjoy: 'Loved it', again: 'Definitely', compare: 1 });
           state.tips[p.name] = p.tip;
           addMemory(state.mine, p.photo, p.memory, 'Today', { where: p.name, fromRating: true, fresh: true, liked: first > 3 });
         }
@@ -932,7 +982,7 @@
         if (clock.stopped()) return;
         watch.classList.add('touring');
         put(at.x, at.y);
-        if (jump) phone.reset(['explore', 'friends', 'log', 'book', 'shared'][first], prepare);
+        if (jump) phone.reset(['friends', 'explore', 'log', 'book', 'shared'][first], prepare);
         for (part = first; part < parts.length; part += 1) {
           highlight(part);
           await parts[part](part === first);
@@ -969,12 +1019,12 @@
   const missions = document.querySelector('#missions');
   if (own && missions) {
     const list = [
-      ['city', 'See dates in another city', 'explore', '.city-now'],
-      ['like', 'Like a friend’s date', 'friends', '[data-act=like]'],
-      ['comment', 'Leave them a kind comment', 'friends', '.reply .field'],
-      ['rate', 'Rate a place you’ve been', 'log', '[data-act=pick], [data-act=enjoy]'],
+      ['rate', 'Rate a place you’ve been', 'log', '[data-act=pick], [data-act=enjoy], [data-act=prefer]'],
+      ['like', 'Like someone’s date', 'friends', '[data-act=like]'],
+      ['comment', 'Leave a comment', 'friends', '.reply .field'],
+      ['add', 'Add a friend from Community', 'friends', '[data-act=add]'],
       ['move', 'Move a photo on your scrapbook', 'book', '.card'],
-      ['invite', 'Invite Sam to make one together', 'shared', '[data-act=invite]'],
+      ['invite', 'Share a scrapbook with Sam', 'shared', '[data-act=invite]'],
     ];
     const done = new Set();
     const message = document.querySelector('#missions-done');
@@ -985,7 +1035,7 @@
         button.classList.toggle('done', yes);
         button.querySelector('.state').textContent = yes ? ', done' : '';
       }
-      message.textContent = done.size === list.length ? 'You did all six. Now imagine it with your own people and your own places.' : '';
+      message.textContent = done.size === list.length ? 'You did all six. Now picture it with your own people and places.' : '';
     };
     const phone = createPhone(own, { did: (what) => { if (!done.has(what)) { done.add(what); update(); } } });
     const reveal = () => {
@@ -997,8 +1047,9 @@
       if (!button) return;
       const [id, , route, target] = list.find((item) => item[0] === button.dataset.mission);
       phone.go(route);
+      if (id === 'add') phone.openFeed('Community');
+      else if (route === 'friends' && phone.state.feed === 'Inbox') phone.openFeed('Friends');
       if (id === 'comment') phone.openComment();
-      if (id === 'city') phone.openCities();
       const hint = phone.find(target);
       hint?.classList.add('hint');
       setTimeout(() => hint?.classList.remove('hint'), 2700);
