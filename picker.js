@@ -1,6 +1,8 @@
 {
   const $ = (selector) => document.querySelector(selector);
-  const { who, moods, any, budgetLabel, fits, picture, cities } = lovelu;
+  const { who, moods, any, budgetLabel, fits, picture } = lovelu;
+  const [home, ...others] = lovelu.cities;
+  const cities = [home, ...others.sort((a, b) => a.name.localeCompare(b.name))];
   const form = $('#picker');
   const result = $('#idea');
   const said = $('#idea-said');
@@ -13,19 +15,23 @@
   const choice = (type, name, value, label, checked) => `<label><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   $('#who').innerHTML = Object.entries(who).map(([id, name], i) => choice('radio', 'who', id, name, !i)).join('');
   $('#moods').innerHTML = Object.entries(moods).map(([id, name]) => choice('checkbox', 'mood', id, name)).join('');
-  $('#cities').innerHTML = cities.map((city, i) => `<label class="city"><input type="radio" name="city" value="${i}"${i ? '' : ' checked'}><span><img src="${picture(city.cover)}" alt="" loading="lazy" width="52" height="52"><b>${city.name}</b><small></small></span></label>`).join('')
-    + '<label class="city"><input type="radio" name="city" value="any"><span><i aria-hidden="true">?</i><b>Surprise me</b><small></small></span></label>';
+  const cityButton = $('#city-now');
+  const cityList = $('#cities');
+  cityList.innerHTML = [...cities.map((city) => city.name), 'Surprise me'].map((name, i) => `<li role="option" id="city-${i}" data-city="${i}" tabindex="-1"><span>${name}</span><small></small></li>`).join('');
+  const options = [...cityList.children];
+  let chosen = 0;
   const budget = form.elements.budget;
   budget.max = any;
   budget.value = any;
 
   const everywhere = cities.flatMap((city) => city.ideas);
+  const shown = 15;
   let matches = [];
   let shuffled = [];
   let turn = 0;
   const answers = () => {
     const data = new FormData(form);
-    return { company: data.get('who'), wanted: data.getAll('mood'), stop: Number(data.get('budget')), city: cities[data.get('city')] };
+    return { company: data.get('who'), wanted: data.getAll('mood'), stop: Number(data.get('budget')), city: cities[chosen] };
   };
   const cost = (idea) => (idea.price === 0 ? 'Free' : idea.price === null ? 'Price varies' : `About $${idea.price} each`);
   const facts = (idea) => `${idea.where ?? idea.city.label} · ${cost(idea)}`;
@@ -41,13 +47,17 @@
     $('#budget-now').textContent = budgetLabel(stop);
     $('#less').disabled = stop === 0;
     $('#more').disabled = stop === any;
-    form.querySelectorAll('.city').forEach((label, i) => {
+    options.forEach((option, i) => {
       const n = (cities[i]?.ideas ?? everywhere).filter(fit).length;
-      label.classList.toggle('empty', !n);
-      label.querySelector('small').textContent = n ? count(n) : 'None yet';
+      option.querySelector('small').textContent = n ? count(n) : 'None yet';
+      option.setAttribute('aria-selected', String(i === chosen));
     });
     matches = (city?.ideas ?? shuffled).filter(fit);
     turn = 0;
+    $('#city-name').textContent = city?.name ?? 'Surprise me';
+    $('#city-count').textContent = matches.length ? `${count(matches.length)} ${matches.length === 1 ? 'fits' : 'fit'}` : 'None yet';
+    const note = city === home ? '' : 'Ideas from this website. In the app, you can only rate places in Boston so far.';
+    if ($('#city-note').textContent !== note) $('#city-note').textContent = note;
     $('#ideas-title').textContent = city ? `Dates in ${city.name}` : 'Dates all over the US';
     $('#ideas-count').textContent = matches.length ? `${count(matches.length)} ${matches.length === 1 ? 'fits' : 'fit'} your answers` : 'Nothing fits yet';
     $('.see').textContent = city ? `See dates in ${city.name}` : 'See your dates';
@@ -59,8 +69,8 @@
     said.textContent = '';
     another.disabled = matches.length < 2;
     $('#send').disabled = !idea;
-    const from = turn < 12 ? 0 : turn - 11;
-    list.innerHTML = matches.length < 2 ? '' : matches.slice(from, from + 12).map((other, i) => `<li><button type="button" data-turn="${from + i}" aria-pressed="${from + i === turn}"><img src="${picture(other.photo)}" alt="" loading="lazy" width="56" height="56"><span><b>${other.name}</b><small>${city && !other.where ? cost(other) : facts(other)}</small></span></button></li>`).join('');
+    const from = Math.max(0, turn - shown + 1);
+    list.innerHTML = matches.length < 2 ? '' : matches.slice(from, from + shown).map((other, i) => `<li><button type="button" data-turn="${from + i}" aria-pressed="${from + i === turn}"><img src="${picture(other.photo)}" alt="" loading="lazy" width="56" height="56"><span><b>${other.name}</b><small>${city && !other.where ? cost(other) : facts(other)}</small></span></button></li>`).join('');
     if (!idea) {
       result.innerHTML = `<div class="idea-text none"><h3>Nothing in ${city ? city.name : 'our list'} fits that yet</h3><p>We’re still adding places. Try loosening one answer.</p>
         <div class="actions">${stop < any ? '<button type="button" class="button" data-loosen="budget">Try any budget</button>' : ''}${wanted.length ? '<button type="button" class="button outline" data-loosen="mood">Try any mood</button>' : ''}</div></div>`;
@@ -80,8 +90,58 @@
     update();
   }
   form.addEventListener('input', ({ target }) => {
-    if (target.name === 'city' && target.value === 'any') shuffle();
     if (target.name === 'who') draw(); else update();
+  });
+  function openCities() {
+    cityList.hidden = false;
+    cityButton.setAttribute('aria-expanded', 'true');
+    options[chosen].focus({ preventScroll: true });
+    cityList.scrollTop = options[chosen].offsetTop - cityList.clientHeight / 2 + options[chosen].offsetHeight / 2;
+  }
+  function closeCities(refocus) {
+    cityList.hidden = true;
+    cityButton.setAttribute('aria-expanded', 'false');
+    if (refocus) cityButton.focus({ preventScroll: true });
+  }
+  function chooseCity(index) {
+    chosen = index;
+    if (!cities[chosen]) shuffle();
+    update();
+    closeCities(true);
+  }
+  let typed = '';
+  let typedAt = 0;
+  function findCity(key, now, at) {
+    typed = now - typedAt > 700 ? key : typed + key;
+    typedAt = now;
+    const start = typed.length === 1 ? at + 1 : at;
+    return options.map((_, i) => (start + i) % options.length).find((i) => options[i].firstElementChild.textContent.toLowerCase().startsWith(typed.toLowerCase()));
+  }
+  cityButton.addEventListener('click', () => { if (cityList.hidden) openCities(); else closeCities(true); });
+  cityButton.addEventListener('keydown', (event) => {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    openCities();
+  });
+  cityList.addEventListener('click', ({ target }) => {
+    const option = target.closest('[data-city]');
+    if (option) chooseCity(Number(option.dataset.city));
+  });
+  cityList.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const at = options.indexOf(document.activeElement);
+    const last = options.length - 1;
+    const to = { ArrowDown: Math.min(at + 1, last), ArrowUp: Math.max(at - 1, 0), Home: 0, End: last }[event.key];
+    if (event.key === 'Tab') { closeCities(true); return; }
+    if (event.key === 'Escape') closeCities(true);
+    else if (event.key === 'Enter' || (event.key === ' ' && (!typed || event.timeStamp - typedAt > 700))) chooseCity(at);
+    else if (to !== undefined) options[to].focus();
+    else if (event.key.length === 1) options[findCity(event.key, event.timeStamp, at)]?.focus();
+    else return;
+    event.preventDefault();
+  });
+  document.addEventListener('pointerdown', ({ target }) => {
+    if (!cityList.hidden && !target.closest('.city')) closeCities(false);
   });
   form.addEventListener('submit', (event) => event.preventDefault());
   $('#less').addEventListener('click', () => step(-1));
