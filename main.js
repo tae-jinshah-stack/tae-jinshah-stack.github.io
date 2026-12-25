@@ -47,8 +47,8 @@
     ], memories: [
       { photo: 'quincy-market', title: 'First date, two desserts', when: 'May' },
       { photo: 'aquarium', title: 'You named a penguin', when: 'July' },
-      { photo: 'capybara', title: 'Found your twin', when: 'October' },
-      { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'November' },
+      { photo: 'franklin-park-zoo-2', title: 'Found your twin', when: 'August' },
+      { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'October' },
       { photo: 'christopher-columbus-park-2', title: 'OK, this was romantic', when: 'December' },
     ] },
     friends: { story: 'Same friends, better plans.', find: 'Find a day out for your group', can: [

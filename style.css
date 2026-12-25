@@ -66,7 +66,7 @@ q { quotes: '“' '”'; }
 .concert { --tilt: 4deg; z-index: 3; grid-area: 1 / 7 / 2 / 13; margin: 44px 0 0 8px; }
 .market { --tilt: -2deg; z-index: 1; grid-area: 2 / 3 / 3 / 11; margin-top: -34px; }
 .collage .note { grid-column: 1 / -1; margin-top: 22px; text-align: center; }
-.zoo img { object-position: 36% 50%; }
+.zoo img { object-position: 84% 50%; }
 .market img { aspect-ratio: 5 / 3; object-position: 50% 45%; }
 .concert .frame { aspect-ratio: 4 / 5; }
 .concert img { position: absolute; bottom: 0; left: -141%; width: 254%; max-width: none; height: 156.4%; aspect-ratio: auto; border-radius: 0; }
