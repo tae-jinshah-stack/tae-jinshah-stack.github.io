@@ -52,51 +52,37 @@
   <section class="band picker" id="pick">
     <form id="picker">
       <div>
-        <h2>Can’t decide? Let us pick.</h2>
-        <p>A few taps, one good idea, from coast to coast.</p>
+        <h2>Pick a city. We’ll find the date.</h2>
+        <p>Choose a city to see real dates there, then narrow them down by who’s coming, your mood and your budget.</p>
       </div>
       <fieldset>
+        <legend>Where?</legend>
+        <div class="cities" id="cities"></div>
+      </fieldset>
+      <fieldset>
         <legend>Who’s coming?</legend>
-        <div class="choices">
-          <label><input type="radio" name="who" value="partner" checked><span>My partner</span></label>
-          <label><input type="radio" name="who" value="friends"><span>My friends</span></label>
-          <label><input type="radio" name="who" value="solo"><span>Just me</span></label>
-        </div>
+        <div class="choices" id="who"></div>
       </fieldset>
       <fieldset>
         <legend>What are you in the mood for?</legend>
-        <div class="choices">
-          <label><input type="radio" name="mood" value="slow" checked><span>Something slow</span></label>
-          <label><input type="radio" name="mood" value="outside"><span>Fresh air</span></label>
-          <label><input type="radio" name="mood" value="curious"><span>Something new to see</span></label>
-          <label><input type="radio" name="mood" value="fun"><span>A good laugh</span></label>
-        </div>
+        <p class="hint-text">Pick as many as you like, or leave it open.</p>
+        <div class="choices" id="moods"></div>
       </fieldset>
-      <fieldset>
-        <legend>What do you want to spend?</legend>
-        <div class="choices">
-          <label><input type="radio" name="budget" value="free" checked><span>Nothing</span></label>
-          <label><input type="radio" name="budget" value="little"><span>Under $20 each</span></label>
-          <label><input type="radio" name="budget" value="treat"><span>Let’s treat ourselves</span></label>
-        </div>
+      <fieldset class="budget">
+        <legend>How much do you want to spend?</legend>
+        <output id="budget-now" for="budget">Any budget</output>
+        <div class="slider"><button type="button" id="less" aria-label="Lower budget">−</button><input type="range" id="budget" name="budget" min="0" max="7" step="1" value="7" aria-label="Budget per person"><button type="button" id="more" aria-label="Raise budget">+</button></div>
+        <p class="ends" aria-hidden="true"><span>Free</span><span>Any budget</span></p>
       </fieldset>
-      <fieldset>
-        <legend>Where are you?</legend>
-        <div class="choices">
-          <label><input type="radio" name="region" value="any" checked><span>Surprise me</span></label>
-          <label><input type="radio" name="region" value="Northeast"><span>Northeast</span></label>
-          <label><input type="radio" name="region" value="South"><span>South</span></label>
-          <label><input type="radio" name="region" value="Midwest"><span>Midwest</span></label>
-          <label><input type="radio" name="region" value="West"><span>West</span></label>
-        </div>
-      </fieldset>
-      <a class="button see" href="#idea">See your idea</a>
+      <a class="button see" href="#dates">See your dates</a>
     </form>
-    <div class="result">
-      <article id="idea" aria-live="polite"><noscript>Turn on JavaScript to use the date picker.</noscript></article>
+    <div class="result" id="dates">
+      <div class="result-top"><h3 id="ideas-title">Dates</h3><p id="ideas-count" role="status"></p></div>
+      <article id="idea"><noscript>Turn on JavaScript to use the date picker.</noscript></article>
       <div class="actions"><button type="button" class="button" id="another">Another idea</button><button type="button" class="button outline" id="send">Send to someone</button></div>
       <p class="note" id="idea-said" role="status"></p>
-      <p class="note">Hours and prices change, so check before you go. Budgets don’t include travel.</p>
+      <ul id="ideas" aria-label="All the dates that fit"></ul>
+      <p class="note">Hours and prices change, so check before you go. Prices are per person and don’t include travel.</p>
     </div>
   </section>
 
@@ -110,24 +96,24 @@
     <div class="demo-more">
       <button type="button" class="button" id="play">Play the tour</button>
       <ol id="steps">
-        <li><button type="button" data-step="0"><b>Find a place</b><span>Three quick questions, then real spots that fit.</span></button></li>
+        <li><button type="button" data-step="0"><b>Find a place</b><span>Choose a city, a mood and a budget, then see real spots that fit.</span></button></li>
         <li><button type="button" data-step="1"><b>See other people’s dates</b><span>Like and comment on days out from friends and the community.</span></button></li>
         <li><button type="button" data-step="2"><b>Rate it and leave a tip</b><span>Two taps make a score. Your tip helps the next person.</span></button></li>
         <li><button type="button" data-step="3"><b>Arrange your scrapbook</b><span>Drag your memories around and mark your favorites.</span></button></li>
         <li><button type="button" data-step="4"><b>Make it together</b><span>Build a shared scrapbook with your partner or a friend.</span></button></li>
       </ol>
-      <p class="note">This is a preview of where Lovelu is headed, with sample people and scores from our first city, Boston.</p>
+      <p class="note">This is a preview of where Lovelu is headed, with sample people and scores from Boston, our first city.</p>
     </div>
   </section>
 
   <section class="band demo try" id="try">
     <div class="demo-intro">
       <h2>Now you try it</h2>
-      <p>This phone is all yours. Tap, type and drag as much as you like.</p>
+      <p>This phone is all yours. Choose a city, find a date, then rate it and save it to your scrapbook.</p>
     </div>
     <div class="phone"><div class="screen" id="try-screen" role="region" aria-label="Lovelu preview you can use"><noscript>Turn on JavaScript to try the demo.</noscript></div></div>
     <div class="demo-more">
-      <ul id="missions" aria-label="Five things to try"></ul>
+      <ul id="missions" aria-label="Six things to try"></ul>
       <p id="missions-done" role="status"></p>
       <button type="button" class="button outline" id="start-over">Start over</button>
       <p class="note">This is a preview, so some of it isn’t in the app yet. People, scores and dates are samples, and nothing you type is saved or sent.</p>
@@ -146,8 +132,10 @@
       <button type="button" data-group="solo" aria-pressed="false">Just you</button>
     </div>
     <p class="story" id="story" aria-live="polite"></p>
+    <ul class="can" id="can"></ul>
+    <a class="button" id="for-you" href="#pick">Find a date</a>
     <div class="vine" id="vine"></div>
-    <p class="note">Sample scrapbooks</p>
+    <p class="note">Sample scrapbooks. We’re still building and testing these features.</p>
   </section>
 
   <section class="band community" id="community">
@@ -179,9 +167,9 @@
   <section class="band about" id="about">
     <h2>Who we are</h2>
     <div class="why-text">
-      <p class="big">We’re two siblings building the app we wanted for ourselves.</p>
-      <p>We kept running into the same two problems. Nobody could decide what to do, and the days we loved most ended up buried in our phones.</p>
-      <p>So we’re making one warm place for both: somewhere to find your next good day, and somewhere to keep it. It’s for couples, for best friends, and for anyone happy to go alone.</p>
+      <p class="big">We’re two brothers fixing a problem of our own.</p>
+      <p>Two problems, really. Whenever we made plans, nobody could decide what to do. And the days we loved most ended up buried in our phones.</p>
+      <p>So we’re building the app we wanted: one place to find your next good day, and one place to keep it. We’re brothers, not a couple, so we never wanted it to be only for couples. Bring a partner, your best friends, your brother, or nobody at all.</p>
     </div>
   </section>
 
@@ -190,7 +178,7 @@
     <div>
       <details open><summary>Is this a dating app?</summary><p>No. Lovelu doesn’t match you with strangers or rate people. It helps you spend good time with the people already in your life, or by yourself.</p></details>
       <details><summary>Who can see my memories?</summary><p>New journal entries start out private. You choose which ones to share, and with whom.</p></details>
-      <details><summary>Where does it work?</summary><p>The date picker on this page has ideas all over the US. The app preview starts with 54 places in Boston, and more cities will follow.</p></details>
+      <details><summary>Where does it work?</summary><p>The date picker on this page covers 17 US cities. The app itself starts with more than 50 places in Boston, and more cities will follow.</p></details>
       <details><summary>Can I download it?</summary><p>Not yet. We’re still building and testing the app. For now, you can try the preview on this page.</p></details>
     </div>
   </section>
@@ -209,7 +197,7 @@
   <p>For good days all over the US. In development.</p>
   <details>
     <summary>Photo credits</summary>
-    <p>Photos are resized, cropped and warmed slightly in color. The park image at the top is a generated illustration, not a real place.</p>
+    <p>Photos are resized, cropped and warmed slightly in color. The park image at the top is a generated illustration, not a real place. Places without a photo yet show a drawing.</p>
     <p>From Unsplash: <a href="https://unsplash.com/photos/5BSN8C8abm4">Boston Public Garden</a> by Sean Sweeney, <a href="https://unsplash.com/photos/JBP1ZA0Ho64">The High Line</a> by E, <a href="https://unsplash.com/photos/asbYqHfmj40">Roosevelt Island Tramway</a> by Keithen Schwahn, <a href="https://unsplash.com/photos/qf0wyIraUOI">Reading Terminal Market</a> by Dan Mall, <a href="https://unsplash.com/photos/p4Os555MLqM">Longwood Gardens</a> by David France-Beverly, <a href="https://unsplash.com/photos/I9dTAHnZzGs">New England Aquarium penguins</a> by Will Ma, <a href="https://unsplash.com/photos/PSZUu9zjbQw">Forsyth Park</a> by Ron Dylewski, <a href="https://unsplash.com/photos/fbNsB_9wIzA">National Museum of Natural History</a> by Hongbin, <a href="https://unsplash.com/photos/k4MfMCAzSso">Barton Springs Pool</a> by Alex George, <a href="https://unsplash.com/photos/uA4lQquUI4Y">Café du Monde</a> by Chelsea Audibert, <a href="https://unsplash.com/photos/4RIRVu8xBrs">Vizcaya</a> by Zoshua Colah, <a href="https://unsplash.com/photos/pRdu24LEBIk">Ryman Auditorium</a> by Barnabas Piper, <a href="https://unsplash.com/photos/wIQFofv0GP4">Minnehaha Falls</a> by Jenna Stensland, <a href="https://unsplash.com/photos/MLwzOq1UP08">Cloud Gate, Millennium Park</a> by Leo_Visions, <a href="https://unsplash.com/photos/YGDsdJSVfg8">Missouri Botanical Garden</a> by Brad T, <a href="https://unsplash.com/photos/xBpwHp6CiWE">Findlay Market</a> by Sean Foster, <a href="https://unsplash.com/photos/N-s7aiOQDVY">City Museum</a> by Jeannette Carrington, <a href="https://unsplash.com/photos/jRxogr77b4Y">Lands End</a> by Harshad Kale, <a href="https://unsplash.com/photos/oaPkwKZrpSw">Griffith Observatory</a> by Venti Views, <a href="https://unsplash.com/photos/j6G6h0Kjahk">Ferry near Bainbridge Island</a> by Emil Dosen, <a href="https://unsplash.com/photos/jaJfFe0HAnM">Pike Place Market</a> by Josh Hild, <a href="https://unsplash.com/photos/DkbkObfh9SA">Portland Japanese Garden</a> by Richard Hedrick, <a href="https://unsplash.com/photos/tq0BtdOYGN0">Monterey Bay Aquarium</a> by David Yao, <a href="https://unsplash.com/photos/1dLS643cqiE">Boston Common</a> by Wei Liang, <a href="https://unsplash.com/photos/RAcYNtQrcMs">Boston Public Library</a> by mk. s, <a href="https://unsplash.com/photos/5_wDokp0Puw">Quincy Market</a> by Brett Wharton, <a href="https://unsplash.com/photos/lYnu4lIp1BA">Isabella Stewart Gardner Museum</a> by Tianlei Wu, <a href="https://unsplash.com/photos/OlgUCiLX928">Arnold Arboretum</a> by Yassine Khalfalli, <a href="https://unsplash.com/photos/yNPWmE3r8a0">Boston skyline</a> by Stephen H, <a href="https://unsplash.com/photos/Xaz9hnAl7qg">Dinner under fairy lights</a> by Matthew Buchanan, <a href="https://unsplash.com/photos/W3NqqtlK8ic">Couple by a river</a> by Anna Stampfli, <a href="https://unsplash.com/photos/L7wytL7aTvA">Golden park</a> by Bruno BD.</p>
     <p>From Wikimedia Commons:</p>
     <ul>
@@ -217,9 +205,13 @@
       <li><a href="https://commons.wikimedia.org/wiki/File:Boston_Symphony_Hall.jpg">Boston Symphony Hall</a>, Tneorg, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Arnold_Arboretum_in_Autumn.jpg">Arnold Arboretum in Autumn</a>, TanRo, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
       <li><a href="https://commons.wikimedia.org/wiki/File:Jamaica_Pond_P1030864b.jpg">Jamaica Pond</a>, NewtonCourt, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Boston_Museum_of_Fine_Artes.jpg">Museum of Fine Arts</a>, Omar David Sandoval Sida, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Boston_Science_Museum_with_Theodore_Barbarossa_panels.jpg">Museum of Science</a>, AndrewTJay, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Boston_-_Boston_Public_Market_(48718568138).jpg">Boston Public Market</a>, Ajay Suresh, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
     </ul>
   </details>
 </footer>
+<script src="cities.js"></script>
 <script src="main.js"></script>
 <script src="demo.js"></script>
 <script src="picker.js"></script>
