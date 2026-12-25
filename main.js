@@ -36,6 +36,7 @@
       leaves += `<path d="M0 0C6-9 17-8 23 0C17 8 6 9 0 0Z" transform="translate(${a.x} ${a.y}) rotate(${angle})"/>`;
     }
     box.querySelector('g').innerHTML = leaves;
+    window.bunny?.ride(box, points, wide, animate);
   }
 
   const groups = {
@@ -46,8 +47,8 @@
     ], memories: [
       { photo: 'quincy-market', title: 'First date, two desserts', when: 'May' },
       { photo: 'aquarium', title: 'You named a penguin', when: 'July' },
-      { photo: 'franklin-park-zoo-2', title: 'Found your twin', when: 'August' },
-      { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'October' },
+      { photo: 'capybara', title: 'Found your twin', when: 'October' },
+      { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'November' },
       { photo: 'christopher-columbus-park-2', title: 'OK, this was romantic', when: 'December' },
     ] },
     friends: { story: 'Same friends, better plans.', find: 'Find a day out for your group', can: [
@@ -79,6 +80,7 @@
     $('#story').textContent = groups[group].story;
     $('#can').innerHTML = groups[group].can.map(([title, text]) => `<li><b>${title}</b>${text}</li>`).join('');
     $('#for-you').textContent = groups[group].find;
+    $('#warren').dataset.group = group;
     drawVine(vine, groups[group].memories, animate);
   }
   for (const tab of document.querySelectorAll('#tabs button')) {
