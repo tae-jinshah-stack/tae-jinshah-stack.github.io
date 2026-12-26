@@ -109,7 +109,7 @@ const lovelu = (() => {
         hours: 'Shows on select nights, often at 7 pm and 9 pm.', cost: 'From $30, plus a fee of about $6', book: 'Buy tickets ahead of time.',
         plans: { partner: 'First one to laugh loses. You’ll both lose.',
           friends: 'Sit near the front if you’re brave. Send the loud friend first.',
-          solo: 'A comedy show is a great thing to do alone. Nobody shushes you.' } },
+          solo: 'Comedy works solo. Nobody can steal your punchline.' } },
     ] },
     { name: 'Chicago', state: 'IL', cover: 'millennium-park', ideas: [
       { name: 'Millennium Park', kind: 'Outdoors', price: 0, moods: ['curious', 'fun', 'outside'], photo: 'millennium-park', near: 'sculpture park',
@@ -362,7 +362,7 @@ const lovelu = (() => {
         site: 'https://www.portland.gov/parks/washington-park-international-rose-test-garden', map: 'International Rose Test Garden, 400 SW Kingston Avenue, Portland, OR',
         hours: 'Daily 5 am to 10 pm. Some Wednesday mornings are closed in summer.', cost: 'Free', book: 'No booking needed',
         plans: { partner: 'Find the rose with the silliest name and call each other that all day.',
-          friends: 'Smell at least ten and rank them like wine.',
+          friends: 'Smell at least ten and rank them like ice cream.',
           solo: 'Go early, before anyone else, and have the hillside to yourself.' } },
       { name: 'Lan Su Chinese Garden', kind: 'Outdoors', price: 18, moods: ['slow', 'outside'],
         site: 'https://lansugarden.org/visit/', map: 'Lan Su Chinese Garden, 239 NW Everett Street, Portland, OR',
@@ -446,7 +446,7 @@ const lovelu = (() => {
         site: 'https://www.telfair.org/hours-admission/', map: 'Telfair Museums, 207 W. York Street, Savannah, GA',
         hours: 'Tuesday to Sunday 10 am to 5 pm. Closed Mondays.', cost: '$30 for all three museums, good for a week',
         plans: { partner: 'Three museums, one ticket. Do one a day and call it a tradition.',
-          friends: 'Each of you chooses a museum. Whoever chose best gets free drinks.',
+          friends: 'Each of you chooses a museum. Whoever chose best gets free dessert.',
           solo: 'See one, have lunch, and see if you’re in the mood for another.' } },
     ] },
     { name: 'Seattle', state: 'WA', cover: 'pike-place', ideas: [

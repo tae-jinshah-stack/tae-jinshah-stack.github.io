@@ -23,16 +23,23 @@
 
 .vine { margin-top: 116px; }
 .vine .link { fill: none; stroke: #FFFCF5; stroke-width: 5; stroke-linecap: round; }
+.together { overflow-x: clip; }
+.vine .rope { fill: none; stroke: var(--forest); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.vine svg > g:first-of-type path { transition: opacity .3s; }
+.plane { position: absolute; z-index: 3; left: 0; top: 0; width: 176px; margin: -66px 0 0 -92px; pointer-events: none; }
+.plane .blades { transform-box: fill-box; transform-origin: center; animation: spin .16s linear infinite; }
+.plane .scarf { transform-box: fill-box; transform-origin: 100% 50%; animation: flap .32s ease-in-out infinite alternate; }
 .vine .bud { scale: 0; transform-box: fill-box; transform-origin: center; transition: scale .35s cubic-bezier(.3, 1.8, .5, 1); }
 .vine .bud.open { scale: 1; }
 .rider { --bunny: 94px; position: absolute; z-index: 2; left: 0; top: 0; margin: calc(var(--bunny) * -.985) 0 0 calc(var(--bunny) * -.5); }
-.vine .rider svg { position: static; height: auto; }
+.vine .rider svg, .vine .plane svg { position: static; height: auto; }
 .bunny .whole { transform-box: fill-box; transform-origin: 50% 100%; }
 
 .opening, .opening body { background: var(--lavender); }
 .playing .top { opacity: 0; }
 .opening:not(.playing)::before { content: ''; position: fixed; inset: 0; z-index: 30; background: #F8D9DA; animation: give-up 0s 3s forwards; }
 .playing .bunny, .playing #demo { visibility: hidden; }
+.opening .screen img[loading=lazy] { display: none; }
 .opening .collage .photo-card, .opened .collage .photo-card { animation: none; }
 @keyframes give-up { to { visibility: hidden; } }
 .opening-cover { position: fixed; inset: 0; z-index: 30; overflow: hidden; cursor: pointer; }
@@ -60,6 +67,8 @@
 @keyframes header-in { from { opacity: 0; transform: translateY(-100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop-up { from { translate: 0 70%; opacity: 0; } }
+@keyframes spin { 0%, 100% { scale: 1 1; } 50% { scale: 1 .15; } }
+@keyframes flap { from { rotate: -7deg; } to { rotate: 8deg; } }
 @keyframes pop-in { from { scale: 0; } }
 
 @media (max-width: 1160px) { .end { padding-bottom: 150px; } }
@@ -76,4 +85,5 @@
   .warren .bunny { --bunny: 72px; }
   .try .bunny { --bunny: 92px; right: 34px; }
   .rider { --bunny: 74px; }
+  .plane { width: 132px; margin: -50px 0 0 -69px; }
 }
