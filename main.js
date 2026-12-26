@@ -40,10 +40,10 @@
   }
 
   const groups = {
-    partner: { story: 'From a first date to “same time next year?”', find: 'Find a date for you two', can: [
-      ['Link up when you’re both ready', 'You each choose which memories to share.'],
-      ['Keep a wishlist together', 'Save the places you want to try next.'],
-      ['Share a scrapbook', 'Both of you add dates and leave each other notes.'],
+    partner: { story: 'From “nice to meet you” to “remember when?”', find: 'Find a date for you two', can: [
+      ['Keep every date', 'Photos, places and scores, from the first one on.'],
+      ['Leave each other notes', 'Save the little things you’d both forget.'],
+      ['“Remember this day?”', 'Get a reminder a year later, then relive it.'],
     ], memories: [
       { photo: 'quincy-market', title: 'First date, two desserts', when: 'May' },
       { photo: 'aquarium', title: 'You named a penguin', when: 'July' },
@@ -51,10 +51,10 @@
       { photo: 'arboretum-autumn', title: 'Leaf fight. I won.', when: 'October' },
       { photo: 'christopher-columbus-park-2', title: 'OK, this was romantic', when: 'December' },
     ] },
-    friends: { story: 'Same friends, better plans.', find: 'Find a day out for your group', can: [
+    friends: { story: 'Where the inside jokes live.', find: 'Find a day out for your group', can: [
       ['Start a scrapbook together', 'Up to six people, each adding their own dates.'],
-      ['See where your friends went', 'Check what they thought before you go.'],
-      ['Send a friend an idea', 'Share a place and talk it over in messages.'],
+      ['Remember who said what', 'Leave notes for each other to find later.'],
+      ['Watch your year back', 'Your dates play like a short film.'],
     ], memories: [
       { photo: 'boston-public-market', title: 'Snack draft, round one', when: 'April' },
       { photo: 'sowa-market', title: 'Six trucks, zero regrets', when: 'June' },
@@ -62,10 +62,10 @@
       { photo: 'museum-of-science', title: 'Sam touched everything', when: 'September' },
       { photo: 'symphony-hall', title: 'We own nice clothes?', when: 'November' },
     ] },
-    solo: { story: 'Take yourself out.', find: 'Find something for just you', can: [
-      ['Keep it private', 'Journal entries start out just for you.'],
-      ['Rank your favorites', 'Each new place finds its spot on your list.'],
-      ['Watch it back', 'Play your dates as a short film.'],
+    solo: { story: 'Look at everything you did.', find: 'Find something for just you', can: [
+      ['Track every date', 'See where you went, on a calendar.'],
+      ['Keep it to yourself', 'Journal entries start out private.'],
+      ['Watch your year back', 'Your busiest month, your favorite spots, all of it.'],
     ], memories: [
       { photo: 'mfa', title: 'Stared at one painting', when: 'March' },
       { photo: 'public-garden', title: 'Lunch with a duck', when: 'May' },

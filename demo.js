@@ -39,6 +39,10 @@
     palette: '<path d="M12 3.5c-5 0-9 3.6-9 8.3 0 5 4 8.7 8.5 8.7 2 0 2.3-1.5 1.6-2.8-.8-1.7.2-3 2-3h2.4c2 0 3.5-1.3 3.5-3.3C21 6.8 17 3.5 12 3.5Z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 7.5h.01" stroke-width="2.6"/>',
     fork: '<path d="M4.5 3.5V7a2.5 2.5 0 0 0 5 0V3.5M7 3.5v17M17 13V3.5c-2.5 1-3.5 4-3.5 7.5 0 1.5 1 2 3.5 2Zm0 0v7.5"/>',
     photos: '<rect x="3" y="7" width="15" height="12.5" rx="2.5"/><path d="M6.5 4H18a3 3 0 0 1 3 3v8.5M3.5 16l4-3.5 3.5 3 2.5-2 4 3.5"/>',
+    trophy: '<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0ZM7.5 5.5H4c0 3 1.2 5 3.8 5.3M16.5 5.5H20c0 3-1.2 5-3.8 5.3M12 14v4M8.5 20h7"/>',
+    calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2ZM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
+    mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
     list: '<path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17"/>',
     star: '<path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7Z"/>',
@@ -58,11 +62,11 @@
     { photo: 'public-garden', name: 'Boston Public Garden', kind: 'Outdoors', area: 'Beacon Hill', score: 9.1,
       memory: 'Missed the first boat', tip: 'Go early, take the long way.', comments: [['Mira', 9.5, 'Bring a blanket. You’ll stay longer than you think.'], ['Noah', 8.5, 'Best on a weekday morning.']] },
     { photo: 'boston-common', name: 'Boston Common', kind: 'Outdoors', area: 'Beacon Hill', score: 8.4,
-      memory: 'Frisbee, badly', comments: [['Jordan', 8.5, 'Good for a big group and no real plan.'], ['Priya', 8, 'Great people watching.']] },
+      memory: 'Frisbee, badly', comments: [['Jordan', 8.5, 'Big group, no real plan? Start here.'], ['Priya', 8, 'Great people watching.']] },
     { photo: 'central-library', name: 'Boston Public Library', kind: 'Culture', area: 'Back Bay', score: 8.9,
       memory: 'A book for each other', comments: [['Dana', 9, 'The big reading room makes any book feel important.'], ['Mira', 8.5, 'Trade books in the courtyard. Trust me.']] },
     { photo: 'aquarium', name: 'New England Aquarium', kind: 'Aquariums', area: 'Downtown', score: 8.7,
-      memory: 'You named a penguin', comments: [['Jordan', 9, 'Go straight to the penguins. Trust me.'], ['Rosa', 8, 'Busy on Saturdays, but so worth it.']] },
+      memory: 'You named a penguin', comments: [['Jordan', 9, 'Go straight to the penguins. Trust me.'], ['Rosa', 8, 'Packed on Saturdays. I’d still go back.']] },
     { photo: 'arboretum-autumn', name: 'Arnold Arboretum', kind: 'Outdoors', area: 'Jamaica Plain', score: 9.2,
       memory: 'We got very lost', comments: [['Dana', 9.5, 'Every season looks like a different park.'], ['Noah', 9, 'Wear real shoes.']] },
     { photo: 'jamaica-pond', name: 'Jamaica Pond', kind: 'Outdoors', area: 'Jamaica Plain', score: 8.8,
@@ -70,7 +74,7 @@
     { photo: 'quincy-market', name: 'Quincy Market', kind: 'Dining', area: 'Downtown', score: 8.2,
       memory: 'Five snacks, no regrets', comments: [['Priya', 8.5, 'Split everything so you can try more.'], ['Noah', 7.5, 'Loud and fun. Not one for a deep talk.']] },
     { photo: 'gardner-museum', name: 'Gardner Museum', kind: 'Culture', area: 'Longwood', score: 9.3,
-      memory: 'The quiet courtyard', comments: [['Rosa', 9.5, 'I gasped when I saw the courtyard.'], ['Jordan', 9, 'A great place to go alone, too.']] },
+      memory: 'The quiet courtyard', comments: [['Rosa', 9.5, 'I gasped when I saw the courtyard.'], ['Jordan', 9, 'Go alone. Linger as long as you like.']] },
   ];
   const { ideas } = lovelu.cities.find(({ name }) => name === 'Boston');
   const places = [
@@ -123,7 +127,7 @@
     list.push(m);
   }
   const fresh = () => ({
-    route: 'explore', from: 'explore', place: 0, finding: false, who: null, mood: [], budget: lovelu.any, layout: 'photos', feed: 'Friends', saved: new Set([1]),
+    route: 'explore', from: 'explore', place: 0, finding: false, who: null, mood: [], budget: lovelu.any, layout: 'photos', feed: 'Friends', back: null, saved: new Set([1]),
     posts: feed.map((post) => ({ ...post, liked: false, comments: [...post.comments] })), tips: {}, asked: {}, request: true, chat: [['Mira', 'Public Garden on Sunday? Bring Theo.']],
     ratings: [{ name: 'Boston Common', enjoy: 'Liked it', again: 'Definitely', compare: 0.3 }, { name: 'Arnold Arboretum', enjoy: 'Loved it', again: 'Definitely', compare: 0.8 }, { name: 'Symphony Hall', enjoy: 'Loved it', again: 'Probably', compare: 0.5 }],
     draft: {}, counted: false, joined: false, scroll: {}, seen: new Set(), hidden: new Set(),
@@ -325,10 +329,29 @@
     const place = (rating) => (rating.score === undefined ? 'Not ranked yet' : `#${rating.position}`);
     const placeNamed = (name) => places.find((p) => p.name === name);
 
+    const segments = (label, act, options, chosen) => `<div class="segment edge three" role="group" aria-label="${label}" style="--at:${options.findIndex(([id]) => id === chosen)}">${options.map(([id, name, sign]) => `<button type="button" data-act="${act}" data-id="${id}" aria-pressed="${id === chosen}">${icon(sign, 15)}${name}</button>`).join('')}</div>`;
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const today = new Date();
+    const dayOf = (when) => {
+      if (when === 'Today') return today;
+      const [name, day] = when.split(' ');
+      const month = months.findIndex((one) => one.startsWith(name));
+      const date = new Date(today.getFullYear(), month, Number(day));
+      return date > today ? new Date(today.getFullYear() - 1, month, Number(day)) : date;
+    };
+    const monthsAgo = (date) => (today.getFullYear() - date.getFullYear()) * 12 + today.getMonth() - date.getMonth();
+    const calendar = () => {
+      state.back ??= Math.min(...state.mine.map((m) => monthsAgo(dayOf(m.when))));
+      const first = new Date(today.getFullYear(), today.getMonth() - state.back, 1);
+      const mine = state.mine.map((m) => ({ ...m, date: dayOf(m.when) })).filter((m) => monthsAgo(m.date) === state.back);
+      const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      return `<div class="calendar"><div class="row"><button type="button" class="turn" data-act="month" data-id="1" aria-label="Previous month">${icon('back', 18)}</button><h4 class="grow-1" aria-live="polite">${months[first.getMonth()]} ${first.getFullYear()}</h4><button type="button" class="turn" data-act="month" data-id="-1" aria-label="Next month"${state.back ? '' : ' aria-disabled="true"'}>${icon('next', 18)}</button></div>
+        <div class="days" aria-hidden="true">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<span class="quiet">${d}</span>`).join('')}${'<span></span>'.repeat(first.getDay())}${Array.from({ length: days }, (_, i) => `<span${mine.some((m) => m.date.getDate() === i + 1) ? ' class="had"' : ''}>${i + 1}</span>`).join('')}</div></div>
+        ${mine.map((m) => `<div class="memory-row rank-row"><img src="${photo(m.photo)}" alt="" decoding="sync"><div><b>${escape(m.title)}</b><span class="quiet">${escape(m.when)}</span></div></div>`).join('') || '<p class="quiet none-yet">No memories this month.</p>'}`;
+    };
     const journalTop = (route) => `<div class="stack"><div class="row"><h3 class="serif grow-1">Journal</h3><span class="badge lock">${icon('lock', 14)}<span>${route === 'shared' && state.joined ? 'Just you two' : 'Private'}</span></span></div>
-      <div class="segment edge${route === 'journal' ? '' : ' second'}" role="group" aria-label="Journal view"><button type="button" data-act="go" data-id="journal" aria-pressed="${route === 'journal'}">${icon('list', 17)}Rankings</button>
-      <button type="button" data-act="go" data-id="book" aria-pressed="${route !== 'journal'}">${icon('leaf', 17)}Scrapbook</button></div>
-      ${route === 'journal' ? '' : chips('Whose scrapbook', 'go', [['book', 'Just mine'], ['shared', 'With Sam']], route)}</div>`;
+      ${segments('Journal view', 'go', [['journal', 'Rankings', 'trophy'], ['book', 'Scrapbook', 'leaf'], ['calendar', 'Calendar', 'calendar']], route === 'shared' ? 'book' : route)}
+      ${route === 'journal' || route === 'calendar' ? '' : chips('Whose scrapbook', 'go', [['book', 'Just mine'], ['shared', 'With Sam']], route)}</div>`;
     const keys = () => `<div class="keys">${[['time', 'Green vine: time', ''], ['gold', 'Gold vine: likes', ' class="gold-key"']].map(([id, name, look]) =>
       `<button type="button" role="switch" data-act="vine" data-id="${id}" aria-checked="${!state.hidden.has(id)}"><i${look}></i>${name}</button>`).join('')}</div>`;
     const asking = { sent: 'Request sent', friends: 'You’re friends (sample)' };
@@ -349,7 +372,7 @@
         <div class="fold"><div><form class="reply" data-form="comment" data-id="${i}"><label class="field">Write a comment<input maxlength="90" autocomplete="off"></label><button type="submit" class="fill line">Post comment</button></form></div></div></article>`;
     }).join('');
 
-    const cards = () => places.map((p, i) => `<div class="spot" data-place="${i}"><button type="button" class="open" data-act="place" data-id="${i}"><img src="${photo(p.photo)}" alt="" decoding="sync"><b>${p.name}</b><small>${about(p)}</small>${badge(p.score)}</button>
+    const cards = () => places.map((p, i) => `<div class="spot" data-place="${i}"><button type="button" class="open" data-act="place" data-id="${i}"><img src="${photo(p.photo)}" alt="" ${photos ? 'decoding="sync"' : 'loading="lazy"'}><b>${p.name}</b><small>${about(p)}</small>${badge(p.score)}</button>
           <button type="button" class="square" data-act="save" data-id="${i}" aria-pressed="${state.saved.has(i)}" aria-label="Save ${p.name} to wishlist">${icon('save', 19)}</button></div>`).join('');
 
     const screens = {
@@ -365,7 +388,7 @@
         <div class="cards" data-layout="${state.layout}">${cards()}</div>
         <div class="panel none" hidden><h4>Nothing here fits that yet</h4><p class="quiet">Change an answer or start fresh.</p><button type="button" class="fill line" data-act="clear">Clear my answers</button></div>`,
 
-      friends: () => `${logo}<h3>Friends</h3><p class="quiet">Sample people and posts</p><div class="whose">${chips('Friends sections', 'feed', [['Friends', 'Feed'], ['Community', 'Community'], ['Inbox', 'Inbox']], state.feed)}</div>
+      friends: () => `${logo}<h3>Friends</h3><p class="quiet">Sample people and posts</p><div class="whose">${segments('Friends sections', 'feed', [['Friends', 'Feed', 'news'], ['Community', 'Community', 'globe'], ['Inbox', 'Inbox', 'mail']], state.feed)}</div>
         <div class="posts">${postList()}</div>`,
 
       place: () => {
@@ -377,7 +400,7 @@
           <div class="row"><button type="button" class="fill grow-1" data-act="${mine ? 'scrap' : 'visit'}" data-id="${state.place}">${mine ? `${icon('book', 19)}${isAdded(state.place) ? 'See it in my scrapbook' : 'Add to my scrapbook'}` : `${icon('log', 19)}Log visit`}</button>
           <button type="button" class="square" data-act="save" data-id="${state.place}" aria-pressed="${state.saved.has(state.place)}" aria-label="Save ${p.name} to wishlist">${icon('save', 19)}</button></div>
           ${mine ? `<button type="button" class="fill text wide" data-act="visit" data-id="${state.place}">${mine.score === undefined ? 'You logged this. Change it' : `Your score is ${mine.score.toFixed(1)}. Change it`}</button>` : ''}
-          <div class="section"><h4>${plansFor[plan()]}</h4><p>${p.idea.plans[plan()]}</p></div>
+          <div class="section"><h4>${state.who ? plansFor[plan()] : 'An idea to try'}</h4><p>${p.idea.plans[plan()]}</p></div>
           ${p.comments.length ? `<div class="section"><div class="row"><span class="eyebrow grow-1">Sample community score</span>${badge(p.score, ' / 10')}</div></div>` : ''}
           <div class="section"><h4>Anonymous reviews</h4>${p.comments.length ? '<p class="quiet">Sample reviews</p>' : ''}<ul class="tips">${mine ? tipLine([[mine.enjoy, mine.again], tip, true]) : ''}${p.comments.map(([, score, text]) => tipLine([answersFor(score), text])).join('')}</ul>${mine || p.comments.length ? '' : '<p class="quiet">No reviews yet. Log a visit and leave the first one.</p>'}</div>
           <div class="section"><h4>Before you go</h4><dl class="facts">${[['Hours', p.idea.hours], ['Cost', p.idea.cost], ['Booking', p.idea.book]].map(([name, text]) => (text ? `<dt>${name}</dt><dd>${text}</dd>` : '')).join('')}</dl></div>
@@ -413,14 +436,16 @@
         const p = places[state.place];
         const mine = ratingFor(p.name);
         return `${logo}<div class="stack"><div class="panel outcome"><p class="quiet">${about(p)}</p><h3>${p.name}</h3>
-          <div class="row"><div class="grow-1"><div class="your-score">${mine.score === undefined ? 'Saved<strong>Logged</strong>' : `Your score<strong>${mine.score.toFixed(1)}</strong>`}</div><p class="strong">${mine.score === undefined ? 'Compare it next time to get a score.' : `#${mine.position} of your ${state.ratings.length} experiences`}</p></div><img src="${photo(p.photo)}" alt="" decoding="sync"></div></div>
+          <div class="row"><div class="grow-1"><div class="your-score">${mine.score === undefined ? 'Saved<strong class="logged">Logged</strong>' : `Your score<strong>${mine.score.toFixed(1)}</strong>`}</div><p class="strong">${mine.score === undefined ? 'Compare it next time to get a score.' : `#${mine.position} of your ${state.ratings.length} experiences`}</p></div><img src="${photo(p.photo)}" alt="" decoding="sync"></div></div>
           <button type="button" class="fill" data-act="scrap" data-id="${state.place}">${icon('book', 19)}${isAdded(state.place) ? 'See it in my scrapbook' : 'Add to my scrapbook'}</button>
           <button type="button" class="fill line" data-act="place" data-id="${state.place}">${tipFor(state.place) ? 'See my note on the place page' : 'See the place page'}</button>
           <button type="button" class="fill text" data-act="visit" data-id="${state.place}">Change my rating</button></div>`;
       },
 
-      journal: () => `${journalTop('journal')}<div>${rank(state.ratings).map((rating) => `<div class="memory-row"><img src="${photo(placeNamed(rating.name).photo)}" alt="" decoding="sync"><div><span class="quiet">${place(rating)}</span><b>${rating.name}</b><span class="quiet">${rating.enjoy} · Again: ${rating.again}</span></div>${rating.score === undefined ? '<span class="badge">Logged</span>' : badge(rating.score)}</div>`).join('')}</div>
+      journal: () => `${journalTop('journal')}<div>${rank(state.ratings).map((rating) => `<div class="memory-row rank-row"><span class="rank">${rating.score === undefined ? '–' : `#${rating.position}`}</span><img src="${photo(placeNamed(rating.name).photo)}" alt="" decoding="sync"><div><b>${rating.name}</b><span class="quiet">${placeNamed(rating.name).kind} · ${placeNamed(rating.name).area} · 1 visit</span></div>${rating.score === undefined ? '<span class="badge">Logged</span>' : badge(rating.score)}</div>`).join('')}</div>
         <button type="button" class="fill line wide more" data-act="tab" data-id="log">Rate another place</button>`,
+
+      calendar: () => `${journalTop('calendar')}<div class="month">${calendar()}</div>`,
 
       book: () => `${journalTop('book')}<p class="quiet how">Drag a date to move it. Tap its heart to add it to the gold vine.</p><div class="here"></div>${keys()}<button type="button" class="fill line wide" data-act="tidy">Tidy up</button>`,
 
@@ -482,7 +507,7 @@
       });
     }
 
-    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', compare: 'log', book: 'journal', shared: 'journal' }[route] ?? route);
+    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', compare: 'log', book: 'journal', shared: 'journal', calendar: 'journal' }[route] ?? route);
     function show(route, how) {
       const old = page;
       if (old) state.scroll[state.route] = old.scrollTop;
@@ -580,10 +605,12 @@
         choose('mood', []);
         spend(lovelu.any);
       },
+      month: (id) => { state.back = Math.max(0, state.back + Number(id)); page.querySelector('.month').innerHTML = calendar(); page.querySelector(`[data-act=month][data-id="${id}"]`).focus({ preventScroll: true }); },
       feed: (id) => {
         if (state.feed === id) return;
         state.feed = id;
         choose('feed', id);
+        page.querySelector('.segment.three').style.setProperty('--at', ['Friends', 'Community', 'Inbox'].indexOf(id));
         const list = page.querySelector('.posts');
         swap(list, () => { list.innerHTML = postList(); for (const fold of list.querySelectorAll('.fold')) open(fold, false); });
       },
@@ -618,7 +645,8 @@
       finish: () => {
         const { place, enjoy, again: back, tip } = state.draft;
         const { name } = places[place];
-        state.ratings = [...state.ratings.filter((rating) => rating.name !== name), { name, enjoy, again: back }];
+        const before = state.ratings.find((rating) => rating.name === name)?.compare;
+        state.ratings = [...state.ratings.filter((rating) => rating.name !== name), { name, enjoy, again: back, before }];
         state.tips[name] = (tip ?? '').trim();
         state.place = place;
         state.draft = {};
@@ -627,7 +655,7 @@
       prefer: (id) => {
         const mine = state.ratings.find((rating) => rating.name === places[state.place].name);
         const other = estimate(rival());
-        mine.compare = { new: 1, both: 0.5, old: 0 }[id];
+        mine.compare = { new: 1, both: 0.5, old: 0, skip: mine.before }[id];
         if (id === 'new') mine.settled = Math.max(estimate(mine), other + 0.001);
         if (id === 'old') mine.settled = Math.min(estimate(mine), other - 0.001);
         show('score', 'push');
@@ -801,7 +829,7 @@
   const play = document.querySelector('#play');
   const steps = [...document.querySelectorAll('#steps button')];
   if (watch && play) {
-    const partOf = { friends: 0, explore: 1, place: 1, log: 2, compare: 2, score: 2, journal: 3, book: 3, shared: 4 };
+    const partOf = { friends: 0, explore: 1, place: 1, log: 2, compare: 2, score: 2, journal: 3, book: 3, calendar: 3, shared: 4 };
     let run = 0;
     let touring = false;
     let started = false;
@@ -1051,7 +1079,12 @@
       else if (route === 'friends' && phone.state.feed === 'Inbox') phone.openFeed('Friends');
       if (id === 'comment') phone.openComment();
       const hint = phone.find(target);
-      hint?.classList.add('hint');
+      if (hint) {
+        const spot = hint.getBoundingClientRect();
+        const view = phone.page.getBoundingClientRect();
+        if (spot.top < view.top || spot.bottom > view.bottom - 76) phone.page.scrollTop += spot.top - view.top - view.height * 0.4;
+        hint.classList.add('hint');
+      }
       setTimeout(() => hint?.classList.remove('hint'), 2700);
       reveal();
     });
@@ -1060,6 +1093,13 @@
 
   const near = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) { preload(); near.disconnect(); }
-  }, { rootMargin: '1200px' });
-  for (const el of [watch, own]) if (el) near.observe(el);
+  }, { rootMargin: '400px' });
+  const root = document.documentElement;
+  const look = () => { for (const el of [watch, own]) if (el) near.observe(el); };
+  if (!root.classList.contains('opening')) look();
+  else new MutationObserver((_, once) => {
+    if (root.classList.contains('opening')) return;
+    once.disconnect();
+    look();
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
 }

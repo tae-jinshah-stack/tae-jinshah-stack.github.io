@@ -127,8 +127,8 @@ legend, .legend { padding: 0; margin-bottom: 10px; }
 .budget output { display: inline-block; margin-bottom: 4px; padding: 4px 14px; border-radius: 99px; background: var(--pale); font-size: 15px; font-weight: 600; }
 .slider { clear: both; display: flex; align-items: center; gap: 14px; max-width: 520px; }
 .slider button { flex: none; width: 46px; height: 46px; padding: 0; border: 1px solid var(--outline); border-radius: 50%; background: var(--white); font-size: 24px; line-height: 1; }
-.slider button:hover:enabled { border-color: var(--forest); }
-.slider button:disabled { opacity: .45; cursor: default; }
+.slider button:not([aria-disabled="true"]):hover { border-color: var(--forest); }
+.slider button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .slider input { flex: 1; height: 46px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--forest) var(--filled, 100%), var(--line) var(--filled, 100%)); }
 .slider input::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--forest) var(--filled, 100%), var(--line) var(--filled, 100%)); }
@@ -168,6 +168,7 @@ legend, .legend { padding: 0; margin-bottom: 10px; }
 
 .together { background: var(--peach); }
 .together-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; }
+.together-top .lead { flex: 0 1 620px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabs button { min-height: 48px; padding: 8px 22px; border: 2px solid var(--deep); border-radius: 99px; background: transparent; font-weight: 600; }
 .tabs button:hover { background: rgb(255 252 245 / .35); }

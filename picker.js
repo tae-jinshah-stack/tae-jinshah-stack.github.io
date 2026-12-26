@@ -45,8 +45,8 @@
     budget.setAttribute('aria-valuetext', budgetLabel(stop));
     budget.style.setProperty('--filled', `${(stop / any) * 100}%`);
     $('#budget-now').textContent = budgetLabel(stop);
-    $('#less').disabled = stop === 0;
-    $('#more').disabled = stop === any;
+    $('#less').setAttribute('aria-disabled', stop === 0);
+    $('#more').setAttribute('aria-disabled', stop === any);
     options.forEach((option, i) => {
       const n = (cities[i]?.ideas ?? everywhere).filter(fit).length;
       option.querySelector('small').textContent = n ? count(n) : 'None yet';
@@ -56,7 +56,7 @@
     turn = 0;
     $('#city-name').textContent = city?.name ?? 'Surprise me';
     $('#city-count').textContent = matches.length ? `${count(matches.length)} ${matches.length === 1 ? 'fits' : 'fit'}` : 'None yet';
-    const note = city === home ? '' : 'Ideas from this website. In the app, you can only rate places in Boston so far.';
+    const note = city === home ? '' : 'Just ideas for now. In the app, you can only rate places in Boston so far.';
     if ($('#city-note').textContent !== note) $('#city-note').textContent = note;
     $('#ideas-title').textContent = city ? `Dates in ${city.name}` : 'Dates all over the US';
     $('#ideas-count').textContent = matches.length ? `${count(matches.length)} ${matches.length === 1 ? 'fits' : 'fit'} your answers` : 'Nothing fits yet';

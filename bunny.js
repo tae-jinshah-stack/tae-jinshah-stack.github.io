@@ -94,6 +94,17 @@
 
   const draw = (pose) => `<svg viewBox="${poses[pose][0]}" aria-hidden="true"><g class="love">${[0, 1, 2, 3, 4].map((i) => plump(44, 40, 17 + (i % 3) * 4, i % 2 ? blush : rose, 60)).join('')}</g><g class="whole">${poses[pose][1]()}</g></svg>`;
 
+  const plane = `<svg viewBox="0 -14 224 150" aria-hidden="true"><g class="hull" stroke="${ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path class="scarf" fill="${rose}" d="M100 62C84 54 72 66 56 56C58 66 54 70 60 76C76 82 88 70 102 74Z"/>
+      <g stroke="none" transform="translate(54 -48) scale(.82)">${solid([loafEars[1], blob(80, 120, 30, 26), loafEars[0]])}${lining('ear left', loafEars[0].place)}${sprig(75, 98, 0)}${face(76, 96, 117, 86)}</g>
+      <path fill="${rose}" d="M12 28C24 22 40 32 50 62L24 68Z"/>
+      <path fill="#c8bdf7" d="M16 62C44 64 66 68 92 70L152 68C180 68 198 78 198 92C198 108 178 118 150 118L96 118C62 114 28 92 16 62Z"/>
+      <path fill="none" stroke="${fur}" stroke-width="6" d="M44 82C70 94 100 98 188 94"/>
+      <path fill="${rose}" d="M88 98H146C158 98 158 114 146 114H74C64 114 70 98 88 98Z"/>
+      <path fill="#fffcf5" fill-opacity=".75" d="M144 68C146 56 154 50 162 48C164 56 164 62 162 68Z"/>
+      <path fill="none" d="M126 118L122 124M154 117L158 124"/><circle cx="121" cy="127" r="7" fill="${fur}"/><circle cx="159" cy="127" r="7" fill="${fur}"/>
+      <circle cx="201" cy="92" r="7" fill="${rose}"/><g class="blades"><ellipse cx="209" cy="92" rx="4" ry="32" fill="${fur}"/></g></g></svg>`;
+
   let endRide = () => {};
   function ride(box, points, wide, fresh) {
     const line = box.querySelector('path');
@@ -129,7 +140,10 @@
 
     const last = perches.length - 1;
     const inView = new Set();
-    let here = fresh ? -1 : Number(box.dataset.at ?? -1);
+    if (fresh) { delete box.dataset.landed; delete box.dataset.at; }
+    const flying = !calm.matches && !box.dataset.landed;
+    let landed = flying ? 0 : cards.length;
+    let here = flying ? 0 : Number(box.dataset.at ?? -1);
     let goal = last;
     let reached = 0;
     let frame = 0;
@@ -148,7 +162,7 @@
     const hop = () => {
       const ahead = Math.sign(goal - here);
       const next = here + ahead;
-      if (frame || rest || !ahead || ![...inView].some((i) => (i - next) * ahead >= 0)) return;
+      if (frame || rest || !ahead || landed < (wide ? cards.length : next + 1) || ![...inView].some((i) => (i - next) * ahead >= 0)) return;
       const from = perches[here] ?? start;
       const to = perches[next];
       const top = Math.min(from.y, to.y) - 26;
@@ -157,7 +171,7 @@
       const behind = stops[here] ?? 0;
       const leaving = cards[here];
       let begun;
-      let landed = false;
+      let touched = false;
       rider.classList.remove('happy');
       rider.style.scale = `${to.x < from.x ? -1 : 1} 1`;
       const step = (now) => {
@@ -169,8 +183,8 @@
         move(gait(time < push ? time / push : 1 + k + after));
         if (ahead > 0) bloom(behind + (stops[next] - behind) * k);
         if (k > 0 && leaving && !leaving.dataset.pushed) { leaving.dataset.pushed = true; dip(leaving, 5); }
-        if (k === 1 && !landed) {
-          landed = true;
+        if (k === 1 && !touched) {
+          touched = true;
           here = next;
           for (const card of cards) delete card.dataset.pushed;
           dip(cards[here], 10);
@@ -184,20 +198,144 @@
     };
     const dip = (card, depth) => card.animate([{ translate: '0 0' }, { translate: `0 ${depth}px`, offset: 0.22 }, { translate: `0 ${depth * -0.3}px`, offset: 0.55 }, { translate: `0 ${depth * 0.1}px`, offset: 0.8 }, { translate: '0 0' }], { duration: 520, easing: 'ease-out' });
 
+    let sky = 0;
+    let trip = 0;
+    const leaves = [...box.querySelector('g').children].map((leaf, i) => ({ leaf, at: 14 + i * 34 }));
+    const reveal = (to) => {
+      line.style.strokeDasharray = `${to / length} 2`;
+      line.style.opacity = to ? 1 : 0;
+      for (const one of leaves) one.leaf.style.opacity = one.at < to ? 1 : 0;
+    };
+    const trips = wide ? [cards.map((_, i) => i)] : cards.map((_, i) => i).filter((i) => i % 2 === 0).map((i) => [i, i + 1].filter((n) => n < cards.length));
+    const loose = [];
+    let flyer;
+    let rope;
+
+    if (flying) {
+      line.classList.remove('grow');
+      reveal(0);
+      for (const card of cards) card.style.opacity = 0;
+      rider.style.opacity = 0;
+      line.insertAdjacentHTML('afterend', '<path class="rope"/>');
+      rope = box.querySelector('.rope');
+      flyer = document.createElement('div');
+      flyer.className = 'plane';
+      flyer.setAttribute('aria-hidden', 'true');
+      flyer.innerHTML = plane;
+      flyer.style.opacity = 0;
+      box.append(flyer);
+      const pieces = Math.ceil(length / 9);
+      for (let i = 0; i <= pieces; i += 1) {
+        const along = (i / pieces) * length;
+        const { x, y } = line.getPointAtLength(along);
+        loose.push({ along, x, y });
+      }
+    }
+    const hang = (i) => {
+      const style = cards[i].style;
+      style.opacity = style.translate = style.scale = style.rotate = '';
+      if (i === 0) { rider.style.opacity = ''; rider.style.scale = ''; put(perches[0]); move(gait(0)); box.dataset.at = 0; }
+    };
+    const endTrip = (group) => {
+      group.forEach(hang);
+      landed = group.at(-1) + 1;
+      rope.setAttribute('d', '');
+      trip += 1;
+      sky = 0;
+      const all = trip === trips.length;
+      reveal(all ? length : stops[group.at(-1)]);
+      if (!all) { fly(); hop(); return; }
+      flyer.remove();
+      rope.remove();
+      line.style.strokeDasharray = '';
+      box.dataset.landed = true;
+      bloom(stops[0]);
+      hop();
+    };
+    const fly = () => {
+      if (sky || trip >= trips.length || !flyer) return;
+      const group = trips[trip];
+      const furthest = Math.max(-1, ...inView);
+      if (wide ? inView.size < 2 : furthest < group[0]) return;
+      if (!wide && furthest > group.at(-1) + 1) { endTrip(group); return; }
+      const reach = wide ? 150 : 110;
+      const speed = (box.clientWidth + reach * 2) / (wide ? 3300 : 1900);
+      const level = wide ? -46 : perches[group[0]].y - 44;
+      const planeAt = (t) => ({ x: -reach + speed * t, y: level + Math.sin(t / 260) * 5 - Math.max(0, t * speed - reach - box.clientWidth * 0.86) * 0.08 });
+      const over = (x) => (x + reach) / speed;
+      const from = trip ? stops[group[0] - 1] : 0;
+      const until = trip === trips.length - 1 ? length : stops[group.at(-1)];
+      const marks = [[from, over(-20)], ...group.map((i) => [stops[i], over(points[i].x)])];
+      if (until > marks.at(-1)[0]) marks.push([until, over(box.clientWidth + 30)]);
+      const release = (along) => {
+        const i = Math.max(1, marks.findIndex(([mark]) => mark >= along));
+        const [[a, ta], [b, tb]] = [marks[i - 1], marks[i]];
+        return b === a ? tb : ta + ((along - a) / (b - a)) * (tb - ta);
+      };
+      const falling = (target, when) => {
+        const start = planeAt(when);
+        start.y += 26;
+        const time = 27 * Math.sqrt(Math.max(70, target.y - start.y));
+        return (t) => {
+          const p = (t - when) / time;
+          const fall = p < 1 ? p * p : 1 + 0.07 * Math.sin((p - 1) * Math.PI * 2) * Math.exp((1 - p) * 2.6);
+          const slide = 1 - (1 - Math.min(1, p)) ** 2;
+          return { p, x: start.x + (target.x - start.x) * slide, y: start.y + (target.y - start.y) * fall };
+        };
+      };
+      const vine = loose.filter(({ along }) => along >= from && along <= until).map((bit) => ({ when: release(bit.along), drop: falling(bit, release(bit.along)) }));
+      const drops = group.map((i) => ({ i, when: over(points[i].x), drop: falling(points[i], over(points[i].x)) }));
+      const finish = Math.max(over(box.clientWidth + reach), ...drops.map(({ i, when }) => when + 27 * Math.sqrt(points[i].y - level) * 2.4));
+      let begun;
+      const step = (now) => {
+        begun ??= now;
+        const t = now - begun;
+        const spot = planeAt(t);
+        flyer.style.opacity = 1;
+        flyer.style.translate = `${spot.x}px ${spot.y}px`;
+        flyer.style.rotate = `${Math.cos(t / 260) * 2.5 - 3}deg`;
+        const hung = vine.filter(({ when }) => when <= t).map(({ drop }) => drop(t));
+        if (hung.length) {
+          const ends = hung.length < vine.length ? `L${spot.x - 10} ${spot.y + 24}` : '';
+          rope.setAttribute('d', `M${hung.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}${ends}`);
+        }
+        for (const { i, when, drop } of drops) {
+          if (t < when) continue;
+          const { p, x, y } = drop(t);
+          const size = 0.25 + 0.75 * (1 - (1 - Math.min(1, p)) ** 2);
+          const { style } = cards[i];
+          style.opacity = 1;
+          style.translate = `${x - points[i].x}px ${y - points[i].y}px`;
+          style.scale = size;
+          style.rotate = `${Math.sin(p * 5.2) * 11 * Math.max(0, 1 - p / 2.4)}deg`;
+          if (i === 0) {
+            rider.style.opacity = 1;
+            rider.style.scale = size;
+            put({ x, y: y - (points[0].y - perches[0].y) * size });
+            move(gait(p < 1 ? 1.8 : Math.min(3, 1 + p * 1.0 + (p - 1) * 0.6)));
+          }
+        }
+        if (t < finish) { sky = requestAnimationFrame(step); return; }
+        endTrip(group);
+      };
+      sky = requestAnimationFrame(step);
+    };
+
     endRide();
     const eyes = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) inView[isIntersecting ? 'add' : 'delete'](cards.indexOf(target));
+      fly();
       hop();
     }, { threshold: 0.6 });
-    endRide = () => { eyes.disconnect(); cancelAnimationFrame(frame); clearTimeout(rest); };
+    endRide = () => { eyes.disconnect(); cancelAnimationFrame(sky); cancelAnimationFrame(frame); clearTimeout(rest); };
 
     if (calm.matches) here = Math.max(here, 0);
     put(perches[here] ?? start);
-    bloom(calm.matches ? stops[last] : stops[here] ?? 0);
+    bloom(calm.matches ? stops[last] : flying ? 0 : stops[here] ?? 0);
     if (!calm.matches) for (const card of cards) eyes.observe(card);
     rider.addEventListener('click', () => {
       if (calm.matches) { here = (here + 1) % perches.length; put(perches[here]); settle(); return; }
-      if (frame) return;
+      if (frame || !landed) return;
       goal = here === last || (goal === 0 && here !== 0) ? 0 : last;
       hop();
     });
