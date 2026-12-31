@@ -48,7 +48,7 @@ const loveluAlbum = (() => {
       const { dates } = page;
       const years = [...new Set(dates.map(({ day }) => day.getFullYear()))];
       return `<div class="sheet cover-sheet"><div class="cloth"><i class="spine"></i><i class="corner"></i><i class="corner low"></i>
-        <div class="well"><span class="peeker">${window.bunny.draw('peek')}</span>${dates.length ? `<img src="${photo(dates[0].m.photo)}" alt="" draggable="false">` : ''}</div>
+        <div class="well"><span class="peeker">${window.bunny.draw('peek')}</span>${dates.length ? `<img src="${photo(dates[0].m.photo)}" alt="" decoding="sync" draggable="false">` : ''}</div>
         <div class="cover-words"><b>${title}</b><span>${dates.length} ${dates.length === 1 ? 'date' : 'dates'}<br>${years.length > 1 ? `${years[0]} to ${years.at(-1)}` : years[0] ?? ''}</span>
         ${mini ? '' : '<button type="button" data-act="turn" data-id="next">Open the album</button>'}</div></div></div>`;
     }
@@ -65,7 +65,7 @@ const loveluAlbum = (() => {
     return `<div class="sheet date-sheet${isDark(month) ? ' dark' : ''}${moving && !mini ? ' moving' : ''}" style="--paper:${paper};--accent:${accent}">
       <i class="scrap one"></i><i class="scrap two"></i>
       ${opens ? `<h4 class="cut" style="left:${at.title[0]}cqw;top:${at.title[1]}cqw">${mini ? '' : `<span class="unseen">${heading}, ${months[month]} ${day.getFullYear()}</span>`}<span aria-hidden="true">${cutTitle(heading, number === 1 ? '' : day.getFullYear(), accent)}</span></h4>` : ''}
-      <figure class="print piece"${grip('photo', 'Photo')} style="left:${at.photo[0]}cqw;top:${at.photo[1]}cqw;width:${at.photo[2]}cqw;height:${at.photo[3]}cqw;rotate:${at.photo[4]}deg;${spot('photo')}"><img src="${photo(m.photo)}" alt="" draggable="false"></figure>
+      <figure class="print piece"${grip('photo', 'Photo')} style="left:${at.photo[0]}cqw;top:${at.photo[1]}cqw;width:${at.photo[2]}cqw;height:${at.photo[3]}cqw;rotate:${at.photo[4]}deg;${spot('photo')}"><img src="${photo(m.photo)}" alt="" decoding="sync" draggable="false"></figure>
       <div class="place-tag piece"${grip('tag', 'Place tag')} style="left:${at.tag[0]}cqw;top:${at.tag[1]}cqw;rotate:${at.tag[2]}deg;${spot('tag')}"><b>${escape(m.where)}</b>${m.by ? `<small>added by ${m.by === 'You' ? 'you' : m.by}</small>` : ''}<span class="hand">${escape(m.when)}</span></div>
       <div class="note-card piece"${grip('card', 'Note')} style="left:${at.card[0]}cqw;width:${at.card[1]}cqw;${spot('card')}"><b>${escape(m.title)}</b>${m.note ? `<p class="hand">${escape(m.note)}</p>` : ''}
         ${mini ? (m.liked ? `<span class="love-it on">${heart}</span>` : '') : `<button type="button" class="love-it" data-act="love" data-id="${m.id}" aria-pressed="${m.liked}" aria-label="Favorite ${escape(m.title)}">${heart}</button>`}</div>
@@ -110,6 +110,7 @@ const loveluAlbum = (() => {
       if (next === now) return;
       settle();
       moving = false;
+      const deep = leaves.clientWidth * 8;
       const old = leaves.firstElementChild;
       id = all[next].id;
       const fresh = leaf();
@@ -121,10 +122,13 @@ const loveluAlbum = (() => {
       const ahead = next > now;
       const lifted = ahead ? old : fresh;
       lifted.classList.add('lifted');
-      const away = 'perspective(1100px) rotateY(-104deg)';
-      const flat = 'perspective(1100px) rotateY(0deg)';
-      const motion = lifted.animate([{ transform: ahead ? flat : away }, { transform: ahead ? away : flat }], { duration: 620, easing: soft, fill: 'both' });
-      settle = () => { settle = () => {}; old.remove(); fresh.classList.remove('lifted'); motion.cancel(); };
+      const flat = `perspective(${deep}px) rotateY(0deg)`;
+      // At a right angle the page is edge-on over the spine, so nothing of it is left to see when it goes.
+      const gone = `perspective(${deep}px) rotateY(-90deg)`;
+      const time = { duration: 560, easing: soft, fill: 'both' };
+      const motion = lifted.animate([{ transform: ahead ? flat : gone }, { transform: ahead ? gone : flat }], time);
+      const shades = [[lifted, 0, 0.28], [ahead ? fresh : old, 0.18, 0]].map(([page, start, end]) => page.animate([{ opacity: ahead ? start : end }, { opacity: ahead ? end : start }], { ...time, pseudoElement: '::after' }));
+      settle = () => { settle = () => {}; old.remove(); fresh.classList.remove('lifted'); for (const one of [motion, ...shades]) one.cancel(); };
       motion.finished.then(() => settle(), () => {});
     }
 

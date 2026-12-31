@@ -122,11 +122,11 @@
 
   let photos;
   const preload = () => (photos ??= Promise.race([
-    Promise.all([...samples.map((p) => p.photo), 'symphony-hall', 'arboretum-skyline'].map((name) => {
+    Promise.all([...['16px Handwriting', '700 16px Cormorant'].map((font) => document.fonts.load(font).catch(() => {})), ...[...samples.map((p) => p.photo), 'symphony-hall', 'arboretum-skyline'].map((name) => {
       const image = new Image();
       image.src = photo(name);
       return image.decode().catch(() => {}).then(() => image);
-    })),
+    })]),
     new Promise((next) => { setTimeout(next, 5000); }),
   ]));
 
