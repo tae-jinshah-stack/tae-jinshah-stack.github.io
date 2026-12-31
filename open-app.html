@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go back to the Lovelu app</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FCF8F0">
+<script>
+  const linkFailed = /[?&#]error=/.test(location.search + location.hash);
+  // The email link leaves a one-time sign-in code in the address. Keep it out of history.
+  history.replaceState(null, '', location.pathname);
+</script>
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
+  main { background: var(--lavender); }
+  .message:not([hidden]) { display: grid; gap: 22px; }
+  .message p { max-width: 46ch; font-size: clamp(18px, 1.5vw, 21px); }
+  .message h1 { max-width: 14ch; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><img src="assets/icon.png" alt="" width="36" height="36">lovelu</a>
+</header>
+<main class="band">
+  <div class="message" id="done">
+    <h1>Go back to the Lovelu app.</h1>
+    <p><b>Confirming your email?</b> Open the app and sign in with your email and password.</p>
+    <p><b>Resetting your password?</b> On the phone that has the app, enter your email, tap Forgot password and open the new link on that same phone.</p>
+  </div>
+  <div class="message" id="failed" hidden>
+    <h1>This link didn’t work.</h1>
+    <p>Email links work once and run out after a while.</p>
+    <p><b>Confirming your email?</b> It may already be done. Open the app and try signing in. If that doesn’t work, ask for a new link in the app.</p>
+    <p><b>Resetting your password?</b> In the app, enter your email and tap Forgot password to get a new link.</p>
+  </div>
+</main>
+<script>
+  if (linkFailed) {
+    document.getElementById('done').hidden = true;
+    document.getElementById('failed').hidden = false;
+    document.title = 'This link didn’t work · Lovelu';
+  }
+</script>
+</body>
+</html>
