@@ -47,6 +47,7 @@
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17"/>',
     star: '<path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7Z"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+    close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
     log: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
   };
   const icon = (name, size = 21, solid = false) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="${solid ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${solid ? 1 : 1.7}" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
@@ -104,35 +105,18 @@
     }));
   }
 
-  const spots = [[0.25, 0.17], [0.75, 0.2], [0.25, 0.5], [0.75, 0.53], [0.25, 0.83], [0.75, 0.84]];
   let made = 0;
-  const memory = (image, title, when, spot, more) => ({ id: (made += 1), photo: image, title, when, x: spots[spot][0], y: spots[spot][1], liked: false, ...more });
-  const boardRows = (list, more = 0) => Math.max(3, Math.ceil((list.length + (list.waiting ?? 0) + more) / 2));
-  const boardHeight = (list, more) => 476 + (boardRows(list, more) - 3) * 157;
-  const spotAt = (i, height) => [i % 2 ? 0.75 : 0.25, (i < 6 ? spots[i][1] * 476 : 81 + Math.floor(i / 2) * 157 + (i % 2) * 5) / height];
-  function openSpot(list, height, rows, taken = 0) {
-    let best = [-1];
-    for (let i = taken; i < rows * 2; i += 1) {
-      const [x, y] = spotAt(i, height);
-      const room = Math.min(...list.map((m) => Math.hypot(m.x - x, ((m.y - y) * height) / 340)));
-      if (room > best[0]) best = [room, [x, y]];
-    }
-    return best[1];
-  }
-  function addMemory(list, image, title, when, more) {
-    const height = boardHeight(list, 1);
-    for (const m of list) m.y *= boardHeight(list) / height;
-    const m = memory(image, title, when, 0, more);
-    [m.x, m.y] = openSpot(list, height, boardRows(list, 1), list.waiting);
-    list.push(m);
-  }
+  const memory = (image, title, when, more) => ({ id: (made += 1), photo: image, title, when, liked: false, ...more });
+  const byDefault = { 'Boston Common': 'Coffee, a bench and nowhere to be.', 'Arnold Arboretum': 'You kept every red one.', 'Symphony Hall': 'We dressed up and clapped at the wrong time.' };
   const fresh = () => ({
     route: 'explore', from: 'explore', place: 0, finding: false, who: null, mood: [], budget: lovelu.any, layout: 'photos', feed: 'Friends', back: null, saved: new Set([1]),
     posts: feed.map((post) => ({ ...post, liked: false, comments: [...post.comments] })), tips: {}, asked: {}, request: true, chat: [['Mira', 'Public Garden on Sunday? Bring Theo.']],
     ratings: [{ name: 'Boston Common', enjoy: 'Liked it', again: 'Definitely', compare: 0.3 }, { name: 'Arnold Arboretum', enjoy: 'Loved it', again: 'Definitely', compare: 0.8 }, { name: 'Symphony Hall', enjoy: 'Loved it', again: 'Probably', compare: 0.5 }],
-    draft: {}, counted: false, joined: false, scroll: {}, seen: new Set(), hidden: new Set(),
-    mine: [memory('boston-common', 'A slow Saturday', 'Sep 12', 0, { where: 'Boston Common', liked: true }), memory('arboretum-autumn', 'Peak leaves', 'Oct 17', 1, { where: 'Arnold Arboretum' }), memory('symphony-hall', 'Our fancy night', 'Nov 27', 2, { where: 'Symphony Hall', liked: true })],
-    ours: Object.assign([memory('arboretum-autumn', 'Peak leaves', 'Oct 17', 2, { by: 'You' }), memory('symphony-hall', 'Our fancy night', 'Nov 27', 3, { by: 'You', liked: true })], { waiting: 2 }),
+    draft: {}, counted: false, joined: false, scroll: {}, at: { book: 'cover', shared: 'cover' }, whose: 'book',
+    mine: [['boston-common', 'A slow Saturday', 'Sep 12', 'Boston Common', true], ['arboretum-autumn', 'Peak leaves', 'Oct 17', 'Arnold Arboretum'], ['symphony-hall', 'Our fancy night', 'Nov 27', 'Symphony Hall', true]]
+      .map(([image, title, when, where, liked = false]) => memory(image, title, when, { where, liked, note: byDefault[where] })),
+    ours: [['arboretum-autumn', 'Peak leaves', 'Oct 17', 'Arnold Arboretum'], ['symphony-hall', 'Our fancy night', 'Nov 27', 'Symphony Hall', true]]
+      .map(([image, title, when, where, liked = false]) => memory(image, title, when, { where, liked, note: byDefault[where], by: 'You' })),
     notes: [['Sam', 'I still think about that pink sky.']],
   });
 
@@ -146,153 +130,9 @@
     new Promise((next) => { setTimeout(next, 5000); }),
   ]));
 
-  const leafShape = 'M0 0Q5-7 13 0Q5 7 0 0';
-  const heartShape = 'M0 3.5C-7.5-2-4-7.5 0-3.5C4-7.5 7.5-2 0 3.5';
-  function bend(a, b, first, second) {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const off = (t, bow) => ({ x: a.x + dx * t - (dy / length) * bow, y: a.y + dy * t + (dx / length) * bow });
-    const c = off(1 / 3, first);
-    const d = off(2 / 3, second);
-    const mix = (t, k) => (1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * c[k] + 3 * (1 - t) * t * t * d[k] + t ** 3 * b[k];
-    const slope = (t, k) => (1 - t) ** 2 * (c[k] - a[k]) + 2 * (1 - t) * t * (d[k] - c[k]) + t * t * (b[k] - d[k]);
-    return { d: `M${a.x} ${a.y}C${c.x} ${c.y} ${d.x} ${d.y} ${b.x} ${b.y}`,
-      at: (t) => ({ x: mix(t, 'x'), y: mix(t, 'y'), angle: (Math.atan2(slope(t, 'y'), slope(t, 'x')) * 180) / Math.PI }) };
-  }
-  function createBoard(list, { hidden, moved }) {
-    const el = make('<div class="board"><svg aria-hidden="true"><g data-vine="gold"></g><g data-vine="time"></g></svg></div>');
-    const layers = { gold: el.querySelector('[data-vine=gold]'), time: el.querySelector('[data-vine=time]') };
-    const cards = new Map();
-    const links = new Map();
-    let running = false;
-    let height;
-
-    function draw() {
-      const { clientWidth: w, clientHeight: h } = el;
-      if (!w) return;
-      for (const card of cards.values()) card.el.style.translate = `calc(${card.x * w}px - 50%) calc(${card.y * h}px - 50%)`;
-      for (const link of links.values()) {
-        const [a, b] = [link.a, link.b].map((id) => ({ x: cards.get(id).x * w, y: cards.get(id).y * h }));
-        const curve = link.kind === 'gold' ? bend(a, b, -34, -34) : bend(a, b, 24, -24);
-        link.stem.setAttribute('d', curve.d);
-        link.marks.forEach((mark, i) => {
-          const { x, y, angle } = curve.at(link.kind === 'gold' ? 0.43 + i * 0.14 : 0.32 + i * 0.09);
-          mark.setAttribute('transform', link.kind === 'gold' ? `translate(${x} ${y})` : `translate(${x} ${y}) rotate(${angle + (i % 2 ? 48 : -48)})`);
-        });
-      }
-    }
-    function settle() {
-      if (running) return;
-      running = true;
-      let last;
-      const tick = (now) => {
-        const pull = calm.matches ? 1 : 1 - Math.exp(-Math.min(now - (last ?? now - 16), 64) / 55);
-        last = now;
-        let busy = false;
-        for (const card of cards.values()) {
-          for (const k of ['x', 'y']) {
-            const left = card.m[k] - card[k];
-            card[k] = Math.abs(left) < 0.0008 ? card.m[k] : card[k] + left * pull;
-            if (card[k] !== card.m[k]) busy = true;
-          }
-        }
-        draw();
-        running = busy && el.isConnected;
-        if (running) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-    function moveTo(m, x, y, now) {
-      m.x = clamp(x, 0.17, 0.83);
-      m.y = clamp(y, 71 / height, 1 - 71 / height);
-      if (now) { Object.assign(cards.get(m.id), { x: m.x, y: m.y }); draw(); } else settle();
-    }
-    const hold = (m) => { for (const card of cards.values()) card.el.classList.toggle('held', card.m === m); };
-
-    function addCard(m) {
-      const by = m.by ? `, added by ${m.by === 'You' ? 'you' : m.by}` : '';
-      const card = make(`<figure class="card${m.fresh ? ' new' : ''}" tabindex="0" role="group" aria-label="${escape(m.title)}, ${m.when}${by}. Use the arrow keys to move it.">
-        <div class="card-in"><img src="${photo(m.photo)}" alt="" draggable="false" decoding="sync"><small>${m.when}</small><b>${escape(m.title)}</b></div>${m.by ? face(m.by) : ''}
-        <button type="button" class="heart" data-act="love" data-id="${m.id}" aria-pressed="${m.liked}" aria-label="Favorite ${escape(m.title)}">${icon('heart', 17)}</button></figure>`);
-      let grab;
-      card.addEventListener('pointerdown', (event) => {
-        if (event.target.closest('.heart') || event.button) return;
-        grab = { x: event.clientX - m.x * el.clientWidth, y: event.clientY - m.y * el.clientHeight, startX: event.clientX, startY: event.clientY };
-        card.setPointerCapture(event.pointerId);
-        hold(m);
-      });
-      card.addEventListener('pointermove', (event) => {
-        if (!grab) return;
-        moveTo(m, (event.clientX - grab.x) / el.clientWidth, (event.clientY - grab.y) / el.clientHeight);
-        if (Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY) > 12) grab.far = true;
-      });
-      for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-        card.addEventListener(end, () => {
-          if (!grab) return;
-          const { far } = grab;
-          grab = undefined;
-          hold();
-          if (far) moved();
-        });
-      }
-      card.addEventListener('keydown', (event) => {
-        const step = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.04], ArrowDown: [0, 0.04] }[event.key];
-        if (!step || event.target !== card) return;
-        event.preventDefault();
-        moveTo(m, m.x + step[0], m.y + step[1]);
-        moved();
-      });
-      cards.set(m.id, { el: card, m, x: m.x, y: m.y });
-      el.append(card);
-    }
-    function sync(grow) {
-      const tall = boardHeight(list);
-      if (tall !== height) {
-        for (const card of cards.values()) card.y *= height / tall;
-        height = tall;
-        el.style.height = `${tall}px`;
-      }
-      const added = list.filter((m) => !cards.has(m.id));
-      added.forEach((m, i) => {
-        addCard(m);
-        if (grow && !calm.matches) {
-          cards.get(m.id).el.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 480, delay: 160 + i * 220, easing: soft, fill: 'backwards' });
-        }
-      });
-      const wanted = new Map();
-      const join = (kind, items) => items.slice(1).forEach((m, i) => wanted.set(`${kind}-${items[i].id}-${m.id}`, { kind, a: items[i].id, b: m.id }));
-      join('time', list);
-      join('gold', list.filter((m) => m.liked));
-      for (const [key, link] of links) {
-        if (wanted.has(key)) continue;
-        links.delete(key);
-        const gone = () => link.el.remove();
-        if (calm.matches || !grow) gone();
-        else link.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(gone, gone);
-      }
-      let order = 0;
-      for (const [key, want] of wanted) {
-        if (links.has(key)) continue;
-        const gold = want.kind === 'gold';
-        const wait = (added.length ? 0.35 : 0) + (gold ? 0.25 : order * 0.22);
-        if (!gold) order += 1;
-        layers[want.kind].insertAdjacentHTML('beforeend', `<g class="${gold ? 'gold' : 'vine'}${grow ? ' growing' : ''}"><path class="stem" pathLength="1" style="animation-delay:${wait}s"/>${Array.from({ length: gold ? 2 : 5 }, (_, i) =>
-          `<path class="leaf${i % 2 ? ' light' : ''}" d="${gold ? heartShape : leafShape}" style="animation-delay:${wait + 0.25 + i * 0.09}s"/>`).join('')}</g>`);
-        const group = layers[want.kind].lastElementChild;
-        links.set(key, { ...want, el: group, stem: group.firstElementChild, marks: [...group.children].slice(1) });
-        if (grow) setTimeout(() => group.classList.remove('growing'), (wait + 1.6) * 1000);
-      }
-      for (const kind of ['time', 'gold']) layers[kind].classList.toggle('off', hidden.has(kind));
-      draw();
-    }
-    new ResizeObserver(draw).observe(el);
-    return { el, sync, settle, moveTo, hold, card: (m) => cards.get(m.id) };
-  }
-
   function createPhone(root, { start = 'explore', did = () => {}, routed = () => {} } = {}) {
     let state = fresh();
-    let board;
+    let album;
     let page;
     let changed = -1000;
     const stage = make('<div class="view"></div>');
@@ -349,11 +189,16 @@
         <div class="days" aria-hidden="true">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<span class="quiet">${d}</span>`).join('')}${'<span></span>'.repeat(first.getDay())}${Array.from({ length: days }, (_, i) => `<span${mine.some((m) => m.date.getDate() === i + 1) ? ' class="had"' : ''}>${i + 1}</span>`).join('')}</div></div>
         ${mine.map((m) => `<div class="memory-row rank-row"><img src="${photo(m.photo)}" alt="" decoding="sync"><div><b>${escape(m.title)}</b><span class="quiet">${escape(m.when)}</span></div></div>`).join('') || '<p class="quiet none-yet">No memories this month.</p>'}`;
     };
-    const journalTop = (route) => `<div class="stack"><div class="row"><h3 class="serif grow-1">Journal</h3><span class="badge lock">${icon('lock', 14)}<span>${route === 'shared' && state.joined ? 'Just you two' : 'Private'}</span></span></div>
+    const journalTop = (route) => `<div class="stack"><div class="row"><h3 class="grow-1">Journal</h3><span class="badge lock">${icon('lock', 14)}<span>${route === 'shared' && state.joined ? 'Just you two' : 'Private'}</span></span></div>
       ${segments('Journal view', 'go', [['journal', 'Rankings', 'trophy'], ['book', 'Scrapbook', 'leaf'], ['calendar', 'Calendar', 'calendar']], route === 'shared' ? 'book' : route)}
       ${route === 'journal' || route === 'calendar' ? '' : chips('Whose scrapbook', 'go', [['book', 'Just mine'], ['shared', 'With Sam']], route)}</div>`;
-    const keys = () => `<div class="keys">${[['time', 'Green vine: time', ''], ['gold', 'Gold vine: likes', ' class="gold-key"']].map(([id, name, look]) =>
-      `<button type="button" role="switch" data-act="vine" data-id="${id}" aria-checked="${!state.hidden.has(id)}"><i${look}></i>${name}</button>`).join('')}</div>`;
+    const books = {
+      book: { list: () => state.mine, title: 'My dates', label: 'Your scrapbook' },
+      shared: { list: () => state.ours, title: 'Our dates', label: 'Your scrapbook with Sam' },
+    };
+    const pagesIn = (route) => loveluAlbum.pagesOf(books[route].list(), dayOf);
+    const lookOf = (route) => ({ photo, title: books[route].title, note: route === 'shared' && !state.joined ? 'Sam’s dates go here' : 'Room for the next one' });
+    const arrange = '<button type="button" class="fill line wide arrange" data-act="arrange" aria-pressed="false">Move things</button>';
     const asking = { sent: 'Request sent', friends: 'You’re friends (sample)' };
     const addButton = (who) => `<button type="button" class="fill line add" data-act="add" data-id="${who}"${state.asked[who] ? ' aria-disabled="true"' : ''}>${icon(state.asked[who] === 'friends' ? 'check' : 'people', 17)}<span>${asking[state.asked[who]] ?? `Add ${who} as a friend`}</span></button>`;
     const inbox = () => `<div class="section"><h4>Requests</h4>${state.request ? `<div class="row">${face('Jordan')}<p class="grow-1 strong">Jordan</p></div><div class="row"><button type="button" class="fill grow-1" data-act="answer" data-id="yes">Accept</button><button type="button" class="fill line grow-1" data-act="answer" data-id="no">Decline</button></div>` : '<p class="quiet">No incoming requests.</p>'}</div>
@@ -447,16 +292,18 @@
 
       calendar: () => `${journalTop('calendar')}<div class="month">${calendar()}</div>`,
 
-      book: () => `${journalTop('book')}<p class="quiet how">Drag a date to move it. Tap its heart to add it to the gold vine.</p><div class="here"></div>${keys()}<button type="button" class="fill line wide" data-act="tidy">Tidy up</button>`,
+      book: () => `${journalTop('book')}<div class="here"></div><p class="quiet how">Swipe or use the arrows to turn the pages.</p>${arrange}`,
+
+      vine: () => `<div class="row all-top"><h3 class="grow-1">All pages</h3><button type="button" class="square" data-act="shut" aria-label="Close all pages">${icon('close', 20)}</button></div><div class="hang-here"></div>`,
 
       shared: () => `${journalTop('shared')}<div class="row pair-row"><span class="row pair">${face('You')}${state.joined ? face('Sam') : '<span class="face-dot empty" aria-hidden="true">+</span>'}</span><p class="grow-1 pair-text quiet">${pairText()}</p></div>
         <div class="fold ask${state.joined ? '' : ' open'}"><div><button type="button" class="fill wide" data-act="invite">Invite Sam</button></div></div>
-        <div class="here"></div>${keys()}<button type="button" class="fill line wide offer" data-act="offer"></button>
+        <div class="here"></div><p class="quiet how">Swipe or use the arrows to turn the pages.</p>${arrange}<button type="button" class="fill line wide offer" data-act="offer"></button>
         <div class="fold notes${state.joined ? ' open' : ''}"><div><div class="section"><h4>Notes to each other</h4><ul class="lines">${state.notes.map(line).join('')}</ul>
         <form class="reply" data-form="note"><label class="field">Write a note to Sam<input maxlength="90" autocomplete="off"></label><button type="submit" class="fill line">Post note</button></form></div></div></div>`,
 
       profile: () => `${logo}<div class="row"><span class="face-dot big" aria-hidden="true">Me</span><div><h4>You</h4><p class="quiet">Sample profile · Boston</p></div></div>
-        <div class="section">${row('go', 'book', 'leaf', 'Scrapbook', `${dates(state.mine.length)} on your vine`)}${row('go', 'shared', 'people', state.joined ? 'Our scrapbook' : 'Share a scrapbook', state.joined ? `You and Sam, ${dates(state.ours.length)}` : 'With your partner or a friend')}</div>
+        <div class="section">${row('go', 'book', 'leaf', 'Scrapbook', `${dates(state.mine.length)} in your album`)}${row('go', 'shared', 'people', state.joined ? 'Our scrapbook' : 'Share a scrapbook', state.joined ? `You and Sam, ${dates(state.ours.length)}` : 'With your partner or a friend')}</div>
         <div class="section"><h4>Your top places</h4>${rank(state.ratings).slice(0, 4).map((rating) => `<div class="row"><span class="quiet">${place(rating)}</span><b class="grow-1">${rating.name}</b>${rating.score === undefined ? '<span class="badge">Logged</span>' : badge(rating.score)}</div>`).join('')}</div>
         <div class="section"><h4>Wishlist</h4>${[...state.saved].map((i) => row('place', i, kinds[places[i].kind], places[i].name, about(places[i]))).join('') || '<p class="quiet">Save a place in Explore and it will wait for you here.</p>'}</div>`,
     };
@@ -507,7 +354,7 @@
       });
     }
 
-    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', compare: 'log', book: 'journal', shared: 'journal', calendar: 'journal' }[route] ?? route);
+    const tabOf = (route) => ({ place: { friends: 'friends', score: 'log', profile: 'profile' }[state.from] ?? 'explore', score: 'log', compare: 'log', book: 'journal', shared: 'journal', vine: 'journal', calendar: 'journal' }[route] ?? route);
     function show(route, how) {
       const old = page;
       if (old) state.scroll[state.route] = old.scrollTop;
@@ -516,15 +363,16 @@
       const next = make(`<div class="page" tabindex="-1" data-route="${route}">${screens[route]()}</div>`);
       for (const fold of next.querySelectorAll('.fold')) fold.firstElementChild.inert = !fold.classList.contains('open');
       page = next;
-      board = undefined;
+      album = undefined;
       if (how === 'pop') old.before(next); else stage.append(next);
-      if (route === 'book' || route === 'shared') {
-        board = createBoard(route === 'book' ? state.mine : state.ours, { hidden: state.hidden, moved: () => did('move') });
-        next.querySelector('.here').replaceWith(board.el);
-        if (route === 'shared') { waitForSam(); offer(); }
-        board.sync(!state.seen.has(route));
-        state.seen.add(route);
+      if (books[route]) {
+        state.whose = route;
+        album = loveluAlbum.create({ pages: () => pagesIn(route), at: state.at[route], label: books[route].label, look: () => lookOf(route), moved: () => did('move'), turned: (id) => { state.at[route] = id; arranging(false); } });
+        next.querySelector('.here').replaceWith(album.el);
+        arranging(false);
+        if (route === 'shared') offer();
       }
+      if (route === 'vine') hang();
       if (route === 'explore') sift(true);
       if (how === 'pop') next.scrollTop = state.scroll[route] ?? 0;
       for (const button of bar.children) {
@@ -558,8 +406,18 @@
       show(route, by === 0 ? 'fade' : by > 0 ? 'right' : 'left');
     }
 
-    function waitForSam() {
-      if (!state.joined) for (const [x, y] of [0, 1].map((i) => spotAt(i, boardHeight(state.ours)))) board.el.append(make(`<div class="waiting" style="left:${x * 100}%;top:${y * 100}%">Sam’s dates go here</div>`));
+    function arranging(on) {
+      const button = page.querySelector('.arrange');
+      button.hidden = !album?.page.m;
+      button.textContent = on ? 'Done' : 'Move things';
+      press(button, on);
+    }
+    function hang() {
+      const box = page.querySelector('.hang-here');
+      const all = pagesIn(state.whose);
+      box.innerHTML = loveluAlbum.vine(all, state.at[state.whose], lookOf(state.whose), box.clientWidth);
+      const here = box.querySelector('[aria-current]');
+      page.scrollTop = here && here !== box.querySelector('.hung') ? here.offsetTop - page.clientHeight * 0.3 : 0;
     }
     const unshared = () => state.mine.filter((m) => !state.ours.some((other) => other.title === m.title)).at(-1);
     function offer() {
@@ -693,57 +551,55 @@
       scrap: (id) => {
         const p = places[id];
         if (!isAdded(id)) {
-          for (const m of state.mine) m.fresh = false;
-          addMemory(state.mine, p.photo, p.memory, 'Today', { where: p.name, fromRating: true, fresh: true });
-          state.seen.delete('book');
+          const newest = pagesIn('book').at(-2);
+          state.at.book = newest.id;
+          state.mine.push(memory(p.photo, p.memory, 'Today', { where: p.name, fromRating: true, note: tipFor(id) }));
         }
+        const { id: mine } = state.mine.find((m) => m.where === p.name && m.fromRating);
+        const turnThere = () => { if (state.route === 'book' && album === here) here.turn(String(mine)); };
         go('book');
+        const here = album;
+        setTimeout(turnThere, calm.matches ? 0 : 560);
       },
       love: (id, el) => {
         const m = [...state.mine, ...state.ours].find((item) => item.id === Number(id));
         m.liked = !m.liked;
         press(el, m.liked);
         pop(el.querySelector('svg'));
-        board?.sync(true);
       },
-      vine: (id, el) => {
-        if (state.hidden.has(id)) state.hidden.delete(id); else state.hidden.add(id);
-        el.setAttribute('aria-checked', String(!state.hidden.has(id)));
-        board.sync(true);
-      },
-      tidy: () => { state.mine.forEach((m, i) => { [m.x, m.y] = spotAt(i, boardHeight(state.mine)); }); board.settle(); },
+      turn: (id) => album.turn(id),
+      arrange: () => { const on = !album.moving; album.arrange(on); arranging(on); },
+      vine: () => show('vine', 'push'),
+      leaf: (id) => { state.at[state.whose] = id; show(state.whose, 'pop'); },
+      shut: () => show(state.whose, 'pop'),
       invite: () => {
         if (state.joined) return;
         state.joined = true;
         page.querySelector('.lock span').textContent = 'Just you two';
         const { ours } = state;
-        ours.waiting = 0;
-        ours.unshift(memory('arboretum-skyline', 'That pink sunset', 'Mar 8', 0, { by: 'Sam', liked: true }), memory('jamaica-pond', 'The long way home', 'Jun 14', 1, { by: 'Sam' }));
-        const height = boardHeight(ours);
-        const taken = [0, 1].map((i) => spotAt(i, height));
-        taken.forEach((spot, i) => { [ours[i].x, ours[i].y] = spot; });
-        for (const m of ours.slice(2)) {
-          if (taken.some(([x, y]) => Math.hypot(m.x - x, ((m.y - y) * height) / 476) < 0.25)) [m.x, m.y] = openSpot(ours.filter((other) => other !== m), height, boardRows(ours));
-        }
+        const sams = [memory('arboretum-skyline', 'That pink sunset', 'Mar 8', { by: 'Sam', where: 'Arnold Arboretum', liked: true, note: 'Nobody wanted to go home first.' }), memory('jamaica-pond', 'The long way home', 'Jun 14', { by: 'Sam', where: 'Jamaica Pond', note: 'One more lap, then one more.' })];
+        ours.unshift(...sams);
         const focused = page.querySelector('.ask').contains(document.activeElement);
         open(page.querySelector('.ask'), false);
         open(page.querySelector('.notes'), true);
-        for (const el of page.querySelectorAll('.waiting')) fade(el, 1, 0, 260).then(() => el.remove());
         page.querySelector('.pair').lastElementChild.replaceWith(make(face('Sam')));
         pop(page.querySelector('.pair').lastElementChild);
         const text = page.querySelector('.pair-text');
         text.textContent = pairText();
         if (focused) { text.tabIndex = -1; text.focus({ preventScroll: true }); }
         fade(text, 0, 1, 400);
-        board.sync(true);
-        board.settle();
+        album.paint();
+        const here = album;
+        setTimeout(() => { if (album === here) here.turn(String(sams[0].id)); }, calm.matches ? 0 : 480);
         did('invite');
       },
       offer: () => {
         const m = unshared();
         if (!m) return;
-        addMemory(state.ours, m.photo, m.title, m.when, { by: 'You', liked: m.liked });
-        board.sync(true);
+        const added = memory(m.photo, m.title, m.when, { by: 'You', where: m.where, liked: m.liked, note: m.note });
+        state.ours.push(added);
+        album.paint();
+        album.turn(String(added.id));
         offer();
       },
     };
@@ -812,7 +668,7 @@
       find: (selector) => page.querySelector(selector) ?? bar.querySelector(selector),
       act: (el) => actions[el.dataset.act](el.dataset.id, el),
       get page() { return page; },
-      get board() { return board; },
+      get album() { return album; },
       get state() { return state; },
       openFeed(id) { if (state.feed !== id) { state.feed = id; show('friends', 'fade'); } },
       openComment() { const el = page.querySelector('[data-act=comment]'); if (el.getAttribute('aria-expanded') === 'false') actions.comment(el.dataset.id, el); },
@@ -830,6 +686,7 @@
   const steps = [...document.querySelectorAll('#steps button')];
   if (watch && play) {
     const partOf = { friends: 0, explore: 1, place: 1, log: 2, compare: 2, score: 2, journal: 3, book: 3, calendar: 3, shared: 4 };
+    const partFor = (route, state) => (route === 'vine' ? partOf[state.whose] : route === 'place' && state.from === 'friends' ? 0 : partOf[route]);
     let run = 0;
     let touring = false;
     let started = false;
@@ -839,7 +696,7 @@
     const highlight = (now) => steps.forEach((button, i) => { if (i === now) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current'); });
     const phone = createPhone(watch, { start: 'friends', routed: (route, state) => {
       if (touring) return;
-      const now = route === 'place' && state.from === 'friends' ? 0 : partOf[route];
+      const now = partFor(route, state);
       if (now !== undefined) part = now;
       highlight(now);
       if (started) play.textContent = part ? 'Continue the tour' : 'Play the tour';
@@ -851,7 +708,7 @@
       touring = false;
       watch.classList.remove('touring');
       touch.style.opacity = 0;
-      phone.board?.hold();
+      phone.album?.hold();
       for (const el of watch.querySelectorAll('.pressed, .typing')) el.classList.remove('pressed', 'typing');
       play.textContent = label;
     }
@@ -955,30 +812,35 @@
         },
         async (jumped) => {
           if (!jumped) await tap('[data-act=scrap]');
-          await rest(500);
-          await scrollTo(phone.page.scrollHeight, 700);
-          await wait(700);
-          const { mine } = phone.state;
-          await tap(`[data-act=love][data-id="${mine.at(-1).id}"]`); await wait(950);
-          const [, m] = mine;
-          const card = phone.board.card(m).el;
-          await glide(card);
-          phone.board.hold(m);
+          await rest(1700);
+          await tap('[data-act=love]'); await wait(800);
+          await tap('[data-act=arrange]'); await wait(450);
+          const { album } = phone;
+          const photo = () => album.pieceOf('photo');
+          await reveal(photo());
+          await glide(photo());
+          album.hold('photo');
           await wait(150);
-          const from = { x: m.x, y: m.y };
-          await frames(calm.matches ? 0 : 1200, (t) => {
+          const [x, y] = album.spotOf('photo');
+          await frames(calm.matches ? 0 : 1000, (t) => {
             const k = glideEase(t);
-            phone.board.moveTo(m, from.x - 0.09 * Math.sin(k * Math.PI), from.y + 0.29 * k, true);
-            const { x, y } = center(card);
-            put(x, y);
+            album.shift('photo', x + 5 * k, y - 7 * k);
+            const to = center(photo());
+            put(to.x, to.y);
           }, clock);
-          phone.board.hold();
-          await rest(950);
+          album.hold();
+          await wait(350);
+          await tap('[data-act=arrange]'); await wait(500);
+          await tap('[data-act=turn][data-id=prev]'); await rest(1300);
+          await tap('[data-act=vine]'); await rest(1300);
+          await scrollTo(0, 1500); await rest(1300);
+          await tap(`[data-act=leaf][data-id="${phone.state.mine[0].id}"]`); await rest(1300);
         },
         async (jumped) => {
           if (!jumped) await tap('[data-act=go][data-id=shared]');
           await rest(900);
-          await tap('[data-act=invite]'); await rest(1900);
+          await tap('[data-act=invite]'); await rest(2300);
+          await tap('[data-act=turn][data-id=next]'); await rest(1300);
           const form = phone.find('[data-form=note]');
           await scrollTo(phone.page.scrollHeight, 750);
           await wait(250);
@@ -996,7 +858,8 @@
         if (first > 2) {
           state.ratings.push({ name: p.name, enjoy: 'Loved it', again: 'Definitely', compare: 1 });
           state.tips[p.name] = p.tip;
-          addMemory(state.mine, p.photo, p.memory, 'Today', { where: p.name, fromRating: true, fresh: true, liked: first > 3 });
+state.mine.push(memory(p.photo, p.memory, 'Today', { where: p.name, fromRating: true, liked: first > 3, note: p.tip }));
+          state.at.book = String(state.mine.at(-1).id);
         }
       };
 
@@ -1032,7 +895,7 @@
     steps.forEach((button, i) => button.addEventListener('click', () => begin(i)));
 
     const take = () => { started = true; if (touring) stop(); };
-    watch.addEventListener('pointerdown', (event) => { if (event.pointerType === 'mouse' || event.target.closest('.card')) take(); }, true);
+    watch.addEventListener('pointerdown', (event) => { if (event.pointerType === 'mouse' || event.target.closest('.album')) take(); }, true);
     watch.addEventListener('click', take, true);
     watch.addEventListener('focusin', take);
 
@@ -1051,7 +914,7 @@
       ['like', 'Like someone’s date', 'friends', '[data-act=like]'],
       ['comment', 'Leave a comment', 'friends', '.reply .field'],
       ['add', 'Add a friend from Community', 'friends', '[data-act=add]'],
-      ['move', 'Move a photo on your scrapbook', 'book', '.card'],
+      ['move', 'Move a photo in your scrapbook', 'book', '[data-act=arrange]'],
       ['invite', 'Share a scrapbook with Sam', 'shared', '[data-act=invite]'],
     ];
     const done = new Set();
@@ -1074,6 +937,8 @@
       const button = event.target.closest('button');
       if (!button) return;
       const [id, , route, target] = list.find((item) => item[0] === button.dataset.mission);
+      if (id === 'move' && phone.state.at.book === 'cover') phone.state.at.book = String(phone.state.mine[0].id);
+      if (id === 'move' && phone.state.route === 'book' && !phone.album.page.m) phone.album.turn(String(phone.state.mine[0].id));
       phone.go(route);
       if (id === 'add') phone.openFeed('Community');
       else if (route === 'friends' && phone.state.feed === 'Inbox') phone.openFeed('Friends');

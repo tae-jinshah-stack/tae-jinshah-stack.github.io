@@ -61,8 +61,7 @@
 .screen :focus-visible { outline-offset: -2px; }
 .screen .page:focus-visible { outline: none; }
 .screen h3 { font: 700 30px/34px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: -1px; }
-.screen h3.serif { font: 500 38px/42px var(--serif); letter-spacing: -.5px; }
-.screen h4 { margin: 0; font: 600 23px/27px var(--serif); }
+.screen h4 { margin: 0; font: 700 21px/26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: -.5px; }
 .screen p { max-width: none; }
 .screen .quiet { color: var(--muted); }
 .screen .strong { font-size: 17px; line-height: 22px; font-weight: 600; }
@@ -155,14 +154,14 @@
 .screen .spot { position: relative; }
 .screen .spot .open { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 16px; background: var(--warm); overflow: hidden; text-align: left; }
 .screen .spot .open img { width: 100%; height: 122px; object-fit: cover; border-radius: 16px; }
-.screen .spot .open b { display: block; padding: 10px 12px 12px; font: 600 19px/22px var(--serif); }
+.screen .spot .open b { display: block; padding: 10px 12px 12px; font-size: 17px; line-height: 21px; font-weight: 700; letter-spacing: -.3px; }
 .screen .spot .open small { display: none; }
 .screen .cards[data-layout=photos] .spot .open .badge { position: absolute; left: 8px; top: 8px; font-size: 14px; }
 .screen .spot .square { position: absolute; right: 6px; top: 6px; }
 .screen [data-layout=list] .spot { border-bottom: 1px solid var(--line); }
 .screen [data-layout=list] .spot .open { display: grid; grid-template-columns: 52px 1fr auto; column-gap: 12px; align-items: center; padding: 8px 54px 8px 0; border-radius: 0; background: none; }
 .screen [data-layout=list] .spot .open img { grid-row: 1 / span 2; width: 52px; height: 52px; }
-.screen [data-layout=list] .spot .open b { padding: 0; font: 600 16px/20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; align-self: end; }
+.screen [data-layout=list] .spot .open b { padding: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: 0; align-self: end; }
 .screen [data-layout=list] .spot .open small { display: block; grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--muted); align-self: start; }
 .screen [data-layout=list] .spot .open .badge { display: flex; grid-area: 1 / 3 / span 2; }
 .screen [data-layout=list] .spot .square { right: 0; top: 50%; margin-top: -22px; }
@@ -193,9 +192,9 @@
 .screen .outcome { gap: 10px; padding: 20px; border-radius: 22px; background: var(--pale); }
 .screen .outcome > .row > img { width: 104px; height: 106px; border-radius: 16px; object-fit: cover; }
 .screen .your-score { justify-self: start; padding: 8px 18px 6px; border-radius: 18px; background: var(--cream); font-weight: 600; }
-.screen .your-score strong { display: block; font: 600 52px/50px var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.screen .your-score strong { display: block; font: 800 44px/50px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; letter-spacing: -1.6px; font-variant-numeric: tabular-nums; }
 
-.screen .your-score strong.logged { font-size: 34px; line-height: 40px; }
+.screen .your-score strong.logged { font-size: 32px; line-height: 40px; }
 .screen .your-score + .strong { margin-top: 8px; }
 
 .screen .how { margin: 10px 0; }
@@ -216,42 +215,7 @@
 .screen .calendar .turn[aria-disabled] { opacity: .35; }
 .screen .days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; font-size: 13px; line-height: 30px; }
 .screen .days .had { position: relative; width: 30px; justify-self: center; border-radius: 50%; background: var(--forest); color: var(--cream); font-weight: 700; }
-.screen .memory-row b { font: 600 20px/22px var(--serif); }
-.screen .board { position: relative; height: 476px; border: 1px solid var(--line); border-radius: 16px; background: var(--warm); overflow: hidden; }
-.screen .board > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.screen .board path { fill: none; stroke-linecap: round; }
-.screen .vine .stem { stroke: var(--forest); stroke-width: 4; }
-.screen .vine .leaf { fill: var(--forest); }
-.screen .vine .leaf.light { fill: var(--sage); }
-.screen .gold .stem { stroke: #B6862C; stroke-width: 2.5; }
-.screen .gold .leaf { fill: #B6862C; }
-.screen .board g { transition: opacity .3s ease; }
-.screen .board .off { opacity: 0; }
-.screen .growing .stem { stroke-dasharray: 1; animation: draw .95s cubic-bezier(.4, .1, .3, 1) backwards; }
-.screen .growing .leaf { animation: bloom .4s ease backwards; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes bloom { from { opacity: 0; } to { opacity: 1; } }
-.screen .card { position: absolute; left: 0; top: 0; width: 108px; margin: 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; will-change: translate; border-radius: 13px; }
-.screen .card-in { display: block; height: 132px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: #FFFCF5; box-shadow: 0 3px 8px rgb(24 43 29 / .12); transition: transform .28s ease, box-shadow .28s ease; }
-.screen .card.held { z-index: 2; cursor: grabbing; }
-.screen .card.held .card-in { transform: scale(1.06); box-shadow: 0 12px 24px rgb(24 43 29 / .26); }
-.screen .card.new .card-in { border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest), 0 3px 8px rgb(24 43 29 / .12); }
-.screen .card img { width: 100%; height: 66px; object-fit: cover; border-radius: 7px; pointer-events: none; }
-.screen .card small { display: block; margin-top: 4px; font-size: 11px; line-height: 14px; color: var(--muted); }
-.screen .card b { display: block; max-width: 82px; font-size: 12.5px; line-height: 15px; font-weight: 600; }
-.screen .card .heart { position: absolute; right: -4px; bottom: -4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 6px 0 0 8px; border: 0; background: none; color: #898675; }
-.screen .card .heart path { fill: transparent; transition: fill .25s ease; }
-.screen .card .heart[aria-pressed=true] { color: #B6862C; }
-.screen .card .heart[aria-pressed=true] path { fill: currentColor; }
-.screen .card .face-dot { position: absolute; left: -7px; top: -7px; width: 28px; height: 28px; font-size: 11px; border: 2px solid #FFFCF5; }
-.screen .waiting { position: absolute; width: 108px; height: 124px; margin: -62px 0 0 -54px; display: grid; place-items: center; padding: 8px; border: 2px dashed var(--sage); border-radius: 13px; text-align: center; font-size: 13px; line-height: 17px; color: var(--muted); }
-.screen .keys { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 6px; }
-.screen .keys button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; }
-.screen .keys i { width: 24px; border-top: 4px solid var(--forest); border-radius: 4px; }
-.screen .keys .gold-key { border-top: 3px solid #B6862C; }
-.screen .keys [aria-checked=false] { opacity: .75; }
-.screen .keys [aria-checked=false] i { opacity: .35; }
-
+.screen .memory-row b { font-size: 17px; line-height: 22px; font-weight: 600; }
 @media (max-width: 960px) {
   .demo, .try { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 30px; }
   .demo .phone { grid-area: auto; }
