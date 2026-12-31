@@ -9,6 +9,9 @@
 <meta name="theme-color" content="#FCF8F0">
 <script>
   const linkFailed = /[?&#]error=/.test(location.search + location.hash);
+  const query = new URLSearchParams(location.search);
+  const route = ['auth-callback', 'reset-password'].find((name) => name === query.get('to'));
+  const code = query.get('code');
   // The email link leaves a one-time sign-in code in the address. Keep it out of history.
   history.replaceState(null, '', location.pathname);
 </script>
@@ -18,9 +21,11 @@
 <style>
   body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
   main { background: var(--lavender); }
-  .message:not([hidden]) { display: grid; gap: 22px; }
+  .message { display: grid; gap: 22px; }
   .message p { max-width: 46ch; font-size: clamp(18px, 1.5vw, 21px); }
   .message h1 { max-width: 14ch; }
+  .message .button { justify-self: start; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -30,17 +35,27 @@
 <main class="band">
   <div class="message" id="done">
     <h1>Go back to the Lovelu app.</h1>
-    <p><b>Confirming your email?</b> Open the app and sign in with your email and password.</p>
-    <p><b>Resetting your password?</b> On the phone that has the app, enter your email, tap Forgot password and open the new link on that same phone.</p>
+    <a class="button" id="open" hidden>Open the app</a>
+    <p data-for="auth-callback"><b>Confirming your email?</b> Open the app and sign in with your email and password.</p>
+    <p data-for="reset-password"><b>Resetting your password?</b> On the phone that has the app, enter your email, tap Forgot password and open the new link on that same phone.</p>
   </div>
   <div class="message" id="failed" hidden>
     <h1>This link didn’t work.</h1>
     <p>Email links work once and run out after a while.</p>
-    <p><b>Confirming your email?</b> It may already be done. Open the app and try signing in. If that doesn’t work, ask for a new link in the app.</p>
-    <p><b>Resetting your password?</b> In the app, enter your email and tap Forgot password to get a new link.</p>
+    <p data-for="auth-callback"><b>Confirming your email?</b> It may already be done. Open the app and try signing in. If that doesn’t work, ask for a new link in the app.</p>
+    <p data-for="reset-password"><b>Resetting your password?</b> In the app, enter your email and tap Forgot password to get a new link.</p>
   </div>
 </main>
 <script>
+  const onPhone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (route) document.querySelectorAll('[data-for]').forEach((line) => { line.hidden = line.dataset.for !== route; });
+  if (route && code && !linkFailed && onPhone) {
+    const open = document.getElementById('open');
+    open.href = `lovelu://${route}?code=${encodeURIComponent(code)}`;
+    open.hidden = false;
+    if (route === 'reset-password') document.querySelector('#done [data-for="reset-password"]').textContent = 'Choose your new password there.';
+    location.href = open.href;
+  }
   if (linkFailed) {
     document.getElementById('done').hidden = true;
     document.getElementById('failed').hidden = false;
