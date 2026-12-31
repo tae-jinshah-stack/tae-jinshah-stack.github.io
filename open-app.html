@@ -18,14 +18,31 @@
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bunny.css">
 <style>
+  :root { --bunny: 172px; }
   body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
-  main { background: var(--lavender); }
-  .message { display: grid; gap: 22px; }
-  .message p { max-width: 46ch; font-size: clamp(18px, 1.5vw, 21px); }
+  main { position: relative; overflow: hidden; background: linear-gradient(var(--lavender), #E3D6F4 62%, #F8D9DA); }
+  main.band { padding-block: clamp(32px, 6vh, 72px) calc(var(--scene) + 120px); --scene: clamp(190px, 31vh, 300px); }
+  .message { position: relative; z-index: 3; display: grid; gap: 20px; }
+  .message p { max-width: 40ch; font-size: clamp(18px, 1.5vw, 21px); }
   .message h1 { max-width: 14ch; }
   .message .button { justify-self: start; }
+  .meadow { position: absolute; inset: auto 0 0; height: var(--scene); }
+  .hills { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .meadow .bunny, .hopper, .flower { position: absolute; left: var(--x); bottom: var(--y); }
+  .meadow .bunny { z-index: 2; margin: 0 0 calc(var(--bunny) * -.05) calc(var(--bunny) * -.473); }
+  .hopper { z-index: 2; left: 0; bottom: 0; width: calc(var(--bunny) * 1.143); margin: 0 0 calc(var(--bunny) * -.06) calc(var(--bunny) * -.571); pointer-events: none; }
+  .hopper svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .hopper .love { display: none; }
+  .flower { z-index: 1; width: var(--size); margin: 0 0 -6px calc(var(--size) * -.5); transform-origin: 50% 100%; }
+  .flower svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .flower { scale: 0; transition: scale .55s cubic-bezier(.3, 1.8, .5, 1); }
+  .flower.open { scale: 1; }
+  .waiting { visibility: hidden; }
   [hidden] { display: none !important; }
+  @media (max-width: 700px) { :root { --bunny: 124px; } main.band { padding-bottom: calc(var(--scene) + 124px); } }
+  @media (prefers-reduced-motion: reduce) { .flower { transition: none; } }
 </style>
 </head>
 <body>
@@ -34,7 +51,7 @@
 </header>
 <main class="band">
   <div class="message" id="done">
-    <h1>Go back to the Lovelu app.</h1>
+    <h1 id="title">Go back to the Lovelu app.</h1>
     <a class="button" id="open" hidden>Open the app</a>
     <p data-for="auth-callback"><b>Confirming your email?</b> Open the app and sign in with your email and password.</p>
     <p data-for="reset-password"><b>Resetting your password?</b> On the phone that has the app, enter your email, tap Forgot password and open the new link on that same phone.</p>
@@ -45,6 +62,14 @@
     <p data-for="auth-callback"><b>Confirming your email?</b> It may already be done. Open the app and try signing in. If that doesn’t work, ask for a new link in the app.</p>
     <p data-for="reset-password"><b>Resetting your password?</b> In the app, enter your email and tap Forgot password to get a new link.</p>
   </div>
+  <div class="meadow">
+    <svg class="hills" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#F3BFC0" d="M0 44Q22 -14 52 34T100 12V100H0Z"/>
+      <path fill="#B9CC9C" d="M0 52Q50 16 100 40V100H0Z"/>
+      <path fill="#25442C" d="M0 92Q50 70 100 84V100H0Z"/>
+    </svg>
+    <button type="button" class="bunny" data-bunny="sit" aria-label="Give the bunny some love"></button>
+  </div>
 </main>
 <script>
   const onPhone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -54,13 +79,104 @@
     open.href = `lovelu://${route}?code=${encodeURIComponent(code)}`;
     open.hidden = false;
     if (route === 'reset-password') document.querySelector('#done [data-for="reset-password"]').textContent = 'Choose your new password there.';
-    location.href = open.href;
+    let left = false;
+    const leave = () => { if (!left) { left = true; location.href = open.href; } };
+    addEventListener('load', leave);
+    setTimeout(leave, 1500);
+  }
+  const confirmed = route === 'auth-callback' && Boolean(code) && !linkFailed;
+  if (confirmed) {
+    document.getElementById('title').textContent = 'Your email is confirmed.';
+    document.querySelector('#done [data-for="auth-callback"]').textContent = onPhone
+      ? 'If Lovelu didn’t open by itself, tap the button.'
+      : 'Open Lovelu on your phone and sign in with your email and password.';
+    document.title = 'Your email is confirmed · Lovelu';
   }
   if (linkFailed) {
     document.getElementById('done').hidden = true;
     document.getElementById('failed').hidden = false;
     document.title = 'This link didn’t work · Lovelu';
   }
+</script>
+<script src="bunny.js"></script>
+<script>
+{
+  const meadow = document.querySelector('.meadow');
+  const sitter = meadow.querySelector('.bunny');
+  const wide = innerWidth > 700;
+  const home = wide ? 0.7 : 0.64;
+  const landings = wide ? [0.1, 0.3, 0.5, home] : [0.12, 0.38, home];
+  const ground = (x) => 1 - (52 * (1 - x) ** 2 + 32 * x * (1 - x) + 40 * x * x) / 100;
+  const place = (node, x, sink = 0) => {
+    node.style.setProperty('--x', `${x * 100}%`);
+    node.style.setProperty('--y', `${(ground(x) - sink) * 100}%`);
+  };
+  place(sitter, home);
+
+  const { draw, plump, sprig, rig, gait } = window.bunny ?? {};
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flowers = [];
+  if (sprig && !linkFailed) {
+    const spots = wide
+      ? [[0.06, 0.12, 34], [0.135, 0.02, 46], [0.24, 0.16, 38], [0.335, 0.03, 52], [0.43, 0.14, 36], [0.55, 0.05, 46], [0.61, 0.17, 38], [0.785, 0.03, 54], [0.85, 0.15, 40], [0.93, 0.04, 46]]
+      : [[0.08, 0.12, 30], [0.22, 0.03, 38], [0.36, 0.15, 30], [0.46, 0.03, 36], [0.86, 0.04, 40], [0.94, 0.16, 30]];
+    spots.forEach(([x, sink, size], i) => {
+      const flower = document.createElement('span');
+      flower.className = 'flower';
+      flower.setAttribute('aria-hidden', 'true');
+      flower.style.setProperty('--size', `${size}px`);
+      flower.innerHTML = `<svg viewBox="-22 -24 44 66"><path d="M0 8Q-3 26 0 42" fill="none" stroke="#4f3340" stroke-width="7" stroke-linecap="round"/><path d="M0 8Q-3 26 0 42" fill="none" stroke="#7fa05f" stroke-width="3.4" stroke-linecap="round"/>${sprig(-1, 32, 0)}${plump(-20, -21, 40, ['#e5737b', '#c8bdf7', '#f6b9b4'][i % 3], 34)}</svg>`;
+      place(flower, x, sink);
+      meadow.append(flower);
+      flowers.push({ x, flower });
+    });
+  }
+  const bloom = (to) => { for (const { x, flower } of flowers) if (x <= to) flower.classList.add('open'); };
+
+  if (calm || !rig || !draw) bloom(1);
+  else {
+    sitter.classList.add('waiting');
+    const hopper = document.createElement('div');
+    hopper.className = 'hopper';
+    hopper.setAttribute('aria-hidden', 'true');
+    hopper.innerHTML = draw('loaf');
+    meadow.append(hopper);
+    const move = rig(hopper);
+    const [push, flight, land] = [260, wide ? 620 : 560, 340];
+    const height = wide ? 84 : 66;
+    let from = wide ? -0.1 : -0.22;
+    let next = 0;
+    let begun;
+    const arrive = () => {
+      hopper.remove();
+      sitter.classList.remove('waiting');
+      bloom(1);
+      if (linkFailed) return;
+      sitter.click();
+      setTimeout(() => sitter.classList.remove('happy'), 2600);
+    };
+    const step = (now) => {
+      begun ??= now;
+      const time = now - begun;
+      const to = landings[next];
+      const k = Math.min(1, Math.max(0, (time - push) / flight));
+      const after = Math.min(1, Math.max(0, (time - push - flight) / land));
+      const lift = 4 * k * (1 - k) * height;
+      const y = (ground(from) + (ground(to) - ground(from)) * k) * meadow.clientHeight + lift;
+      hopper.style.translate = `${(from + (to - from) * k) * meadow.clientWidth}px ${-y}px`;
+      move(gait(time < push ? time / push : 1 + k + after));
+      if (k === 1) bloom(to + 0.04);
+      if (after === 1) {
+        from = to;
+        next += 1;
+        begun = undefined;
+        if (next === landings.length) { arrive(); return; }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
 </script>
 </body>
 </html>

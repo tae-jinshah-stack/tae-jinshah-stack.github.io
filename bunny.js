@@ -341,7 +341,7 @@
     });
   }
 
-  window.bunny = { ride, draw, plump };
+  window.bunny = { ride, draw, plump, sprig, rig, gait };
 
   for (const spot of document.querySelectorAll('.bunny')) {
     spot.innerHTML = draw(spot.dataset.bunny);
